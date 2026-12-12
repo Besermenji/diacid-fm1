@@ -1320,8 +1320,8 @@ static void save_project(void)
  * against the 24 MHz timer), the audio load and its peak, dropouts, stall cycles (when switched on),
  * and each stage's share of the CPU (the engine times them: engine.h ENG_PROF_N). PERF TEST plays
  * three patterns of its own (one 303, both, every part, dense) on the factory sound, and the last again
- * with the STAB and the PAD on FM, 1 s to settle and 3 s measured each, and keeps the table; then it puts back the project's
- * patterns, sound, tempo, mutes, chain and song mode. The project itself is never written. */
+ * with the STAB and the PAD on FM, 1 s to settle and 3 s measured each, and keeps the table until PERF is left; then it puts
+ * back the project's patterns, sound, tempo, mutes, chain and song mode. The project itself is never written. */
 static const char *const PT_N[PT_NTEST] = {"ONE 303", "BOTH 303S", "303S+SYN", "303S+FM"};
 static pattern_t perf_bench[3] X0X_POOL;
 static sound_t perf_snd X0X_POOL;
@@ -1667,6 +1667,8 @@ static void set_view(int v)
         ui.prev_view = ui.view;
     if (v == V_PERF && ui.view != V_PERF)
         perf.have = 0;                                /* its counts ran on unseen: the first window starts them */
+    if (v != V_PERF && ui.view == V_PERF && perf.test == PT_DONE)
+        perf.test = PT_IDLE;                          /* the results stay until PERF is left: then live again (#48) */
     ui.view = (uint8_t)v;
     ui.overlay = O_NONE;
     build_pages();

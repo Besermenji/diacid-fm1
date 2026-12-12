@@ -670,7 +670,8 @@ For a proper measurement, press SEL and choose RUN PERF TEST. X0X plays four run
 about 20 seconds: ONE 303, BOTH 303S, then 303S+SYN, all five parts as busy as they get, and
 303S+FM, the same pattern with the STAB and the PAD on FM (four-note chords held, with feedback,
 the PAD drifting). Each run settles for a second and is measured for three. Then X0X puts your
-project back exactly as it was and shows the results. Press HOME or PLAY to
+project back exactly as it was and shows the results until you leave the page; when you come
+back, it shows the live readings again. Press HOME or PLAY to
 stop the test early. The test lets go of FREEZE first. To see what FREEZE costs, hold it with your
 own patterns playing and watch the performance page.
 

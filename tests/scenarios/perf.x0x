@@ -88,6 +88,21 @@ expect perfc21 >0
 expect perfc22 >0
 expect perfc23 >0
 shot p04_two_cores.png
+# the results stay while PERF is open (the PLAY that starts the transport too), and go when it is left (#48)
+tap PLAY
+wait 300
+expect perftest 4
+tap PLAY
+wait 300
+tap HOME
+wait 300
+expect view 0
+expect perftest -1
+tap GLO
+turn SELECT 21
+tap SEL
+expect view 7
+expect perftest -1
 # and the live page's sixth slot
 tap PLAY
 wait 2500
