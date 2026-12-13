@@ -1,7 +1,7 @@
-# X0X's words for the screen reader (fm1-reader): the screen's text <TAB> what to say. "#" a number, "*" a
+# Diacid's words for the screen reader (fm1-reader): the screen's text <TAB> what to say. "#" a number, "*" a
 # word left out. tools/gen_words.py makes web/words/<id>.json (published with the site) and the link the
 # FM-1 sends. Change a line and a new file is made: keep the old ones (devices in the wild point at them).
-# url: https://charlesvestal.github.io/fm1-x0x/words/
+# url: https://besermenji.github.io/diacid-fm1/words/
 303A	three oh three A
 303B	three oh three B
 303	three oh three
@@ -48,7 +48,7 @@ PING-PONG	ping-pong
 PING	ping-pong
 CHN	chain
 SEL	S E L
-X0X	X zero X
+DIACID	dye acid
 PAN C	pan center
 PAN L#	pan left #
 PAN R#	pan right #
