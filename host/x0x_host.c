@@ -850,6 +850,8 @@ static int expect(const char *what, const char *val)
         got = proj.set.cc_out;
     else if (!strcmp(what, "mixchset"))            /* MIX MIDI CH as saved: 0 the default (1), 1-16, 17 OFF */
         got = proj.set.mix_ch;
+    else if (!strcmp(what, "palette"))             /* GLO's THEME as it is: 0 GREEN .. 4 MONO, 5 DIACID */
+        got = proj.set.palette;
     else if (!strcmp(what, "clkoutset"))           /* CLOCK OUT as saved */
         got = proj.set.clk_out;
     else if (!strcmp(what, "midichset"))           /* 303 A's MIDI channel as saved: 0 the default, 1-16, 17 OFF */

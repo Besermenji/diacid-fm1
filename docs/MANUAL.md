@@ -180,7 +180,7 @@ The **top line** shows, from left to right:
   on the sound, the screen comes next: SEQ, TB-3PO, or KEYS while the keyboard is on.
 - The pattern playing, such as P3. P3 >5 means pattern 5 is coming up next. On a part longer than
   16 steps, the steps the white keys show come after it (33-48).
-- The tempo. It turns amber when Diacid follows an external MIDI clock.
+- The tempo. It changes color when Diacid follows an external MIDI clock.
 - A play symbol while it plays, and a red dot while you record. A small gray dot means you have
   unsaved changes.
 
@@ -473,7 +473,7 @@ another.
 
 - On EDIT, hold a step that's on and turn a sound knob. That step plays the new value, and the
   others keep the knob's. While you hold the step, the knob row says P-LOCK STEP 5, the knobs show
-  the step's values, and an amber dot marks the locked ones. When it's stopped, you hear the lock
+  the step's values, and a highlighted dot marks the locked ones. When it's stopped, you hear the lock
   while you hold the step.
 - A tap still turns a step on or off. Only a hold with a knob turn makes a lock. An empty step
   turns on as soon as you press it, so you can press, hold and lock in one go.
@@ -626,7 +626,7 @@ Press GLO for these settings, in six sections (MIDI, PC MAP, AUDIO, KEYS AND SCR
 | USB AUDIO | At FOLLOWS KNOB (the default), USB audio is as loud as the FM-1, MASTER knob and all. At FULL, USB audio stays at full level whatever the knob says, so you can record over the cable with the speaker turned down. |
 | LIGHTS | At ON, the key lights show the steps, and the unlit buttons glow dimly so you can read them. At KEYS, you get the key lights only. At OFF, neither. |
 | KEY SOUND | At STOPPED (the default), editing a step is silent while the pattern plays, unless REC is on. At ALWAYS, you always hear it. The keyboard always plays either way. |
-| THEME | Sets the screen's color: green, amber, cyan, red or mono. |
+| THEME | Sets the screen's colors: green, amber, cyan, red, mono or DIACID (acid green on near-black). DIACID is the default for a new project; a saved project keeps the theme it was saved with. |
 | SAVE PROJECT | Saves everything. |
 | AUTOSAVE | At ON (the default), changes are saved by themselves while the pattern is stopped, once nothing has been touched for four seconds. At OFF, only SAVE saves. |
 | CLEAR PATTERN | Clears every part of the current pattern, with the bar's swing and knob motion. |
@@ -700,7 +700,7 @@ Under the cores, the page shows the voltages Diacid runs the processor's two sup
 
 When the FM-1 gets close to its limit, Diacid lightens the load by itself instead of dropping out. The
 303s stop oversampling, so bright, resonant notes get a touch grittier (the STAB, SUB and PAD never
-oversample, so they sound the same). While this is happening, GUARD lights up in amber next to the audio load,
+oversample, so they sound the same). While this is happening, GUARD lights up in a second color next to the audio load,
 and it switches off again after three quiet seconds. The performance page counts how often it has
 kicked in (GUARD 3x).
 

@@ -23,35 +23,42 @@ static int32_t cv_y0, cv_y1;     /* X0X: the rows drawing may touch (cv_band) */
 #define RGB(r, g, b) ((uint16_t)((((r) >> 3) << 11) | (((g) >> 2) << 5) | ((b) >> 3)))
 #define C_BLACK 0x0000u
 #define C_WHITE 0xFFFFu              /* accent only: what is being touched / where we are */
-/* The screen's five steps, darkest to brightest, plus white; picked as THEME in GLOBAL. */
+#include "diacid_theme.h"
+/* The screen's five steps, darkest to brightest, then what a theme supplies besides: the background,
+ * the accent (what is being touched / where we are) and the alarm; picked as THEME in GLOBAL. */
 typedef struct {
     const char *name;
-    uint16_t c[5];
+    uint16_t c[8];
 } palette_t;
 /* X0X: the first three steps are neutral greys in every theme (structure: rules, empty cells,
  * labels); only the two brightest carry the theme's hue (values, highlights). Colour on the
  * screen then means something: a part, a value, an alarm. */
 #define NEUTRALS RGB(34, 34, 40), RGB(74, 74, 82), RGB(150, 150, 158)
+#define CLASSIC C_BLACK, C_WHITE, RGB(255, 80, 60)   /* the other themes: black, white, a red */
 static const palette_t PALETTES[] = {
-    {"GREEN", {NEUTRALS, RGB(80, 220, 120), RGB(150, 255, 175)}},
-    {"AMBER", {NEUTRALS, RGB(232, 136, 30), RGB(255, 184, 70)}},
-    {"CYAN", {NEUTRALS, RGB(60, 180, 235), RGB(150, 225, 255)}},
-    {"RED", {NEUTRALS, RGB(232, 76, 60), RGB(255, 132, 112)}},
-    {"MONO", {NEUTRALS, RGB(196, 196, 202), RGB(236, 236, 240)}},
+    {"GREEN", {NEUTRALS, RGB(80, 220, 120), RGB(150, 255, 175), CLASSIC}},
+    {"AMBER", {NEUTRALS, RGB(232, 136, 30), RGB(255, 184, 70), CLASSIC}},
+    {"CYAN", {NEUTRALS, RGB(60, 180, 235), RGB(150, 225, 255), CLASSIC}},
+    {"RED", {NEUTRALS, RGB(232, 76, 60), RGB(255, 132, 112), CLASSIC}},
+    {"MONO", {NEUTRALS, RGB(196, 196, 202), RGB(236, 236, 240), CLASSIC}},
+    {"DIACID", {DI_GUNMETAL, DI_SLATE, DI_ASH, DI_ACID_DIM, DI_ACID, DI_VOID, DI_AMBER, DI_CRIMSON}},
 };
 #define NPALETTES (sizeof(PALETTES) / sizeof(PALETTES[0]))
-static uint16_t pal[5];
+static uint16_t pal[8];
 #define C_LINE pal[0]                /* 1 rules, separators */
 #define C_DIM pal[1]                 /* 2 inactive, empty steps, units */
 #define C_GRAY pal[2]                /* 3 labels */
 #define C_AMB pal[3]                 /* 4 secondary text */
 #define C_HI pal[4]                  /* 5 values, curves */
+#define pal_bg pal[5]                /* the background of a screen */
+#define C_ACC pal[6]                 /* the accent: white, but amber on DIACID */
+#define C_ALARM pal[7]               /* clipping, overload, recording */
 
 static void palette_set(uint32_t i)
 {
     uint32_t k;
-    for (k = 0; k < 5u; k++)
-        pal[k] = PALETTES[i % NPALETTES].c[k];
+    for (k = 0; k < 8u; k++)
+        pal[k] = PALETTES[i < NPALETTES ? i : NPALETTES - 1u].c[k];   /* past the last: the last, as GLO's label says */
 }
 
 static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu) | ((c & 0xFFu) << 8)); }

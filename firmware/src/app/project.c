@@ -43,7 +43,7 @@ void project_defaults(void)
     int i;
     proj.set.magic = PROJ_MAGIC;
     proj.set.format = SET_FORMAT;
-    proj.set.palette = 1;                /* amber */
+    proj.set.palette = PALETTE_DEFAULT;  /* DIACID (a saved project keeps its own theme) */
     proj.set.keyled = 1;
     proj.set.keysound = 0;
     proj.set.autosave_off = 0;

@@ -402,7 +402,7 @@ static void fm1_main(void)
         }
     }
     lcd_init();
-    palette_set(1);
+    palette_set(PALETTE_DEFAULT);                   /* the factory theme (a saved project's is not read yet) */
     draw_text_box(0, 96, 240, &FONT_M, "DIACID", C_HI, 1);
     draw_text_box(0, 134, 240, &FONT_S, "303 303 STAB SUB PAD", C_GRAY, 1);
     if (x0x_dbg.magic != DBG_MAGIC) {
