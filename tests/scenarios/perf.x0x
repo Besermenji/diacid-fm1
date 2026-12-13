@@ -16,6 +16,7 @@ tap GLO
 turn SELECT 21
 tap SEL
 expect view 7
+expect perfdone 0
 tap PLAY
 wait 2500
 shot p01_live.png
@@ -35,6 +36,7 @@ expect perftest 3
 expect synpots2 12
 wait 6500
 expect perftest 4
+expect perfdone 1
 expect perfres0 >0
 expect perfres1 >0
 expect perfres2 >0
@@ -71,6 +73,8 @@ expect patptr 0
 tap HOME
 wait 300
 expect perftest -1
+# (a run stopped halfway is not a finished one: the editor's read says not done)
+expect perfdone 0
 expect patptr 1
 expect playing 0
 expect tempo 120
@@ -98,6 +102,9 @@ tap HOME
 wait 300
 expect view 0
 expect perftest -1
+# (the finished run's numbers are still there for the editor's read: it says done)
+expect perfdone 1
+expect perfres1 >0
 tap GLO
 turn SELECT 21
 tap SEL
