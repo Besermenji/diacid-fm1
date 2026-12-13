@@ -626,7 +626,7 @@ Press GLO for these settings, in six sections (MIDI, PC MAP, AUDIO, KEYS AND SCR
 | USB AUDIO | At FOLLOWS KNOB (the default), USB audio is as loud as the FM-1, MASTER knob and all. At FULL, USB audio stays at full level whatever the knob says, so you can record over the cable with the speaker turned down. |
 | LIGHTS | At ON, the key lights show the steps, and the unlit buttons glow dimly so you can read them. At KEYS, you get the key lights only. At OFF, neither. |
 | KEY SOUND | At STOPPED (the default), editing a step is silent while the pattern plays, unless REC is on. At ALWAYS, you always hear it. The keyboard always plays either way. |
-| THEME | Sets the screen's colors: green, amber, cyan, red, mono or DIACID (acid green on near-black). DIACID is the default for a new project; a saved project keeps the theme it was saved with. |
+| THEME | Sets the screen's colors: green, amber, cyan, red, mono or DIACID. DIACID is the default for a new project; a saved project keeps the theme it was saved with. DIACID draws acid green values on a near-black screen, the FM parts' own values (ratios, index, feedback) in cyan, the 303's accent marks in amber, and warnings in crimson: recording, the compressor's gain reduction, a high audio load, and the confirmation boxes. The other themes draw those in white and red. The five part colors are the same in every theme. |
 | SAVE PROJECT | Saves everything. |
 | AUTOSAVE | At ON (the default), changes are saved by themselves while the pattern is stopped, once nothing has been touched for four seconds. At OFF, only SAVE saves. |
 | CLEAR PATTERN | Clears every part of the current pattern, with the bar's swing and knob motion. |
