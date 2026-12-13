@@ -139,7 +139,7 @@ class Port:
 
 
 class Backend:
-    def __init__(self, names=("X0X FM-1",)):
+    def __init__(self, names=("Diacid FM-1",)):
         self.names, self.port, self.opened = list(names), Port(), 0
 
     def output_names(self):
@@ -187,7 +187,9 @@ with tempfile.TemporaryDirectory() as td:
     rc, out, err = run([[0.0, [0xC9, 3]]], Backend(["IAC Driver Bus 1", "Felucca"]))
     check(rc == 0, "a port named Felucca is the FM-1's")
     rc, out, err = run([[0.0, [0xC9, 3]]], Backend(["Felucca", "X0X FM-1"]))
-    check(rc == 0 and "ready X0X FM-1 " in out, "the port named X0X comes first")
+    check(rc == 0 and "ready X0X FM-1 " in out, "the port named X0X (an earlier build's) comes before Felucca")
+    rc, out, err = run([[0.0, [0xC9, 3]]], Backend(["Felucca", "X0X FM-1", "Diacid FM-1"]))
+    check(rc == 0 and "ready Diacid FM-1 " in out, "the port named Diacid comes first")
 
     # the player's time: a chart at 275 BPM (a step is 54.5 ms), the messages at the events' times
     st = xs.chart_parse("C2^~ E2 - . G2 -~ C3^ . D2^~ D2")
@@ -197,7 +199,7 @@ with tempfile.TemporaryDirectory() as td:
     t0 = b.port.at[0]
     errs = sorted(abs((t - t0) - (e[0] - events[0][0])) for t, e in zip(b.port.at, events))
     off = errs[-1]
-    check(rc == 0 and out.startswith("ready X0X FM-1 ") and out.endswith("done\n") and b.port.closed
+    check(rc == 0 and out.startswith("ready Diacid FM-1 ") and out.endswith("done\n") and b.port.closed
           and b.port.sent == [m for _, m in events], "the player sends every message of the chart, in order, and closes the port")
     check(errs[len(errs) // 2] < 0.005 and off < 0.1,
           f"each message goes out at its time (275 BPM): {errs[len(errs) // 2] * 1000:.1f} ms off in the median, {off * 1000:.1f} at worst")

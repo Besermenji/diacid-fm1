@@ -1,14 +1,15 @@
-# X0X for the M-VAVE FM-1
+# Diacid for the M-VAVE FM-1
 
-> **This is a modified version of [X0X](https://github.com/charlesvestal/fm1-x0x), modified by
-> Besermenji, 2026-11-27.** It's based on X0X 1.3. It plays two 303s, a chord STAB, a SUB and a PAD
-> (the STAB and the PAD also as 2-operator FM), and follows another box's Program Changes. The USB
-> name is "X0X VB RIG FM-1", and the firmware number starts with 8 instead of 9
+> **Diacid is based on [X0X](https://github.com/charlesvestal/fm1-x0x) by Charles Vestal, and
+> modified by Besermenji from 2026-11-27 (on X0X 1.3).** It plays two 303s, a chord STAB, a SUB and
+> a PAD (the STAB and the PAD also as 2-operator FM), and follows another box's Program Changes.
+> The USB name is "Diacid FM-1", and the firmware number starts with 8 instead of 9
 > (`./build.sh --release 1.7` gives `FM-1_8010700`). Back the project up with `tools/x0x_backup.py`
 > (docs/MANUAL.md, "Back up your project"): X0X's own backup page refuses that number. Projects
-> saved by X0X 1.3 or earlier don't load.
+> saved by X0X 1.3 or earlier don't load. Bugs in Diacid go to
+> [this repository](https://github.com/Besermenji/diacid-fm1/issues), not to X0X's.
 
-X0X turns the M-VAVE FM-1 into two **303s** with an acid line generator, a chord **STAB**, a **SUB**
+Diacid turns the M-VAVE FM-1 into two **303s** with an acid line generator, a chord **STAB**, a **SUB**
 and a **PAD**, made to play beside a drum machine. Each part can play its own pattern, you can
 string patterns into a song, and you can record knob moves. Everything runs in stereo, with a shared
 reverb and tape delay and a punchy master compressor. Over USB, the FM-1 is both a MIDI device and
@@ -25,7 +26,7 @@ an audio input, with no driver needed.
 | Part | What it is | Based on |
 |---|---|---|
 | 303 A and B | Open303 with Devilfish-style ranges, each with a TB-3PO line generator | [schwung-303](https://github.com/charlesvestal/schwung-303), [schwung-tb3po](https://github.com/charlesvestal/schwung-tb3po) |
-| STAB and PAD | A chord voice (a saw per note, the 303's filter, an envelope and drive; the PAD wide and slow), or a 2-operator FM voice from four starts | X0X's own blocks |
+| STAB and PAD | A chord voice (a saw per note, the 303's filter, an envelope and drive; the PAD wide and slow), or a 2-operator FM voice from four starts | X0X's own blocks (the FM voice is Diacid's) |
 | SUB | A sine, a reese, or a blend of the two, under the 303s | X0X's own blocks |
 | Effects and master | Reverb with FREEZE, tempo-synced delay, drive, compressor, filter and limiter | the delay and drive ported from [9W9](https://github.com/athousanddetails/schwung-9W9) (after ER-99); the reverb by luchak |
 
@@ -33,8 +34,8 @@ Each part has its own step length (up to 64 steps) and rate, so they can drift a
 other and against the 16-step bar. Pattern changes wait for the end of the bar, and patterns can
 be chained.
 
-X0X is a fork of [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (Hügelton
-Instruments). It keeps Felucca's foundations (the hardware layer, USB, the update loader, the web
+Diacid is based on X0X, which is a fork of [Felucca](https://github.com/hugelton/Felucca) by Leo
+Kuroshita (Hügelton Instruments). It keeps Felucca's foundations (the hardware layer, USB, the update loader, the web
 installer and the storage) and replaces the instrument on top.
 
 ## Building and testing
@@ -43,18 +44,21 @@ installer and the storage) and replaces the instrument on top.
 
 ```
 tests/run_tests.sh      # the maths, the sequencer, every engine against its original, the app in a simulator
-./build.sh              # build/x0x.fwsc
+./build.sh              # build/diacid.fwsc
 ```
 
 `host/x0x_host` runs the whole app on a computer from a script (`tests/scenarios/*.x0x`). Button
 presses, keys, knob turns and MIDI go in; audio and screenshots come out. That's how most of
-X0X is tested before it reaches the FM-1.
+Diacid is tested before it reaches the FM-1.
 
 ## Licence and credits
 
-X0X is GPL-3.0-only, like Felucca, 9W9 and schwung-tb3po. Open303 (by Robin Schmidt) is MIT. The
+Diacid is GPL-3.0-only, like X0X, Felucca, 9W9 and schwung-tb3po. Its source is this repository; each release is a tag of it. Open303 (by Robin Schmidt) is MIT. The
 delay, the drive and some DSP building blocks are ported from 9W9, which is after ER-99 (Matthew
-Cieplak, GPL-3.0). The fonts are Barlow Semi Condensed and Terminus (SIL OFL 1.1).
+Cieplak, GPL-3.0). The reverb and the rework of the 303's drive are luchak's, in X0X; tap tempo,
+long notes, scales and the Start and Continue queue are other contributors' (docs/MANUAL.md, section
+17, and LICENSING.md list them). The fonts are Barlow Semi Condensed and Terminus (SIL OFL 1.1). The
+JieLi AC79 SDK files in the package are Apache-2.0.
 
 The second core follows what keremimo's [Melodee](https://github.com/keremimo/melodee) found on the
 device (how to start it, the jobs done kept in a register), with zednaked's
@@ -67,5 +71,5 @@ Felucca's own assets that aren't under its GPL (the icon set, the panel photo an
 drum pack) aren't part of this fork.
 
 M-VAVE and FM-1 are trademarks of their owners. TB-303 is a Roland trademark, used here only to
-describe what the parts are modelled on. X0X isn't affiliated with or endorsed by M-VAVE, Roland
-or Hügelton Instruments.
+describe what the parts are modelled on. Diacid isn't affiliated with or endorsed by M-VAVE, Roland,
+Hügelton Instruments or the authors of X0X.

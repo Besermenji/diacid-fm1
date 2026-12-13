@@ -6,7 +6,7 @@ The fake device: identity on the handshake,
 then "device asks, host answers" reads of the logical image. Run from the repo root:
   python3 tests/install_test.py
 Also checks logical_image/product_of against web/fm1pkg.js (needs node and
-build/x0x.fwsc, skipped otherwise)."""
+build/diacid.fwsc, skipped otherwise)."""
 import io
 import queue
 import shutil
@@ -219,6 +219,11 @@ def installs():
     rc, out, err = cli([p, "--yes"], dev)
     ok(rc == 0 and dev.bad == 0 and dev.upgrades == 1 and "update mode" in out, "install: device already in update mode -> finishes the write")
 
+    dev = FakeFM1(image, identity="ota-FM-1_900", name="Diacid Update")
+    rc, out, err = cli([p, "--yes"], dev)
+    ok(rc == 0 and dev.bad == 0 and dev.upgrades == 1 and "update mode" in out,
+       "install: the loader's own port name (Diacid Update) is found; \"Felucca Update\" above is an older loader's")
+
     dev = FakeFM1(image)
     rc, out, err = cli([p], dev, answer=False)
     ok(rc == 1 and dev.upgrades == 0 and "cancelled" in out, "install: answer no -> nothing sent but the handshake")
@@ -306,9 +311,9 @@ def errors():
 
 
 def against_js():
-    clean = ROOT / "build/x0x.fwsc"
+    clean = ROOT / "build/diacid.fwsc"
     if not shutil.which("node") or not clean.exists():
-        print("logical image vs fm1pkg.js: skipped (needs node and build/x0x.fwsc)")
+        print("logical image vs fm1pkg.js: skipped (needs node and build/diacid.fwsc)")
         return
     js = ("import { logicalImage, productOf } from %r; import { readFileSync } from 'node:fs';"
           "const p = readFileSync(process.argv[1]); process.stderr.write(productOf(p));"

@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: x0x-release-${{ github.ref }}
+  group: diacid-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -37,7 +37,7 @@ jobs:
             [[ "$draft" == true ]] || { echo 'Refusing to rebuild a public release'; exit 1; }
           else
             gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
-              --title "X0X $version" --generate-notes "${flags[@]}"
+              --title "Diacid $version" --generate-notes "${flags[@]}"
           fi
 
   firmware:
@@ -62,13 +62,13 @@ jobs:
         if [[ "$GITHUB_REF" == refs/tags/* ]]; then
           version=${GITHUB_REF_NAME#v}
           ./build.sh --release "$version"
-          cp "build/x0x-$version.fwsc" build/x0x.fwsc
-          cp "build/x0x-$version.fwsc" build/release-assets/
-          cp build/x0x.bin "build/release-assets/x0x-$version-app.bin"
+          cp "build/diacid-$version.fwsc" build/diacid.fwsc
+          cp "build/diacid-$version.fwsc" build/release-assets/
+          cp build/x0x.bin "build/release-assets/diacid-$version-app.bin"
         else
           ./build.sh
-          cp build/x0x.fwsc build/release-assets/
-          cp build/x0x.bin build/release-assets/x0x-app.bin
+          cp build/diacid.fwsc build/release-assets/
+          cp build/x0x.bin build/release-assets/diacid-app.bin
         fi
       test: |
         set -euo pipefail

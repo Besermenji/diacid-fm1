@@ -116,18 +116,18 @@ for m in long short loader; do
     run "ota-hs-$m" sh -c "$CC -std=c11 -O1 -Wall -Wextra -Werror -Wno-unused-function $f -o $OUT/ota_hs_$m tests/ota_hs_test.c && $OUT/ota_hs_$m"
 done
 # the update path, against the firmware package (Felucca's tests; needs ./build.sh)
-if [ -f build/x0x.fwsc ]; then
-    run ota-entry sh -c "$CC -o $OUT/ota_test tests/ota_test.c && $OUT/ota_test build/x0x.fwsc"
+if [ -f build/diacid.fwsc ]; then
+    run ota-entry sh -c "$CC -o $OUT/ota_test tests/ota_test.c && $OUT/ota_test build/diacid.fwsc"
     if [ -z "${AC79_SDK:-}" ]; then
         skipnote update-loader "(needs AC79_SDK, as the build)"
     else
     run update-loader sh -c "head -c 200000 build/x0x.bin > $OUT/old_app.bin && \
         python3 tools/fm1pkg_make.py $OUT/old_app.bin build/loader/ota.bin $OUT/old.fwsc >/dev/null && \
-        $CC -o $OUT/ldr_test tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc build/x0x.fwsc"
+        $CC -o $OUT/ldr_test tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc build/diacid.fwsc"
     fi
     run installer python3 tests/install_test.py
 else
-    skipnote ota-entry "(no build/x0x.fwsc: run ./build.sh, the update-path tests need it)"
+    skipnote ota-entry "(no build/diacid.fwsc: run ./build.sh, the update-path tests need it)"
 fi
 run host-build sh host/build_host.sh
 # the MCP server (tools/x0x_mcp.py): a JSON-RPC round trip, an unknown tool, a scenario, a render compared

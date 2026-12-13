@@ -399,7 +399,7 @@ def open_device(usb, timeout):
     """Wait for 4C4A:8057 and take it from macOS's mass storage driver."""
     print("waiting for the FM-1 in update mode (switch it on, or wait for it to cycle) ...")
     print("  if it starts normally: hold REC while you switch it on, or, on a firmware with a countdown")
-    print("  (X0X, MONK-1), hold OCT- and OCT+ until the countdown ends and the screen goes black")
+    print("  (Diacid, MONK-1), hold OCT- and OCT+ until the countdown ends and the screen goes black")
     be = backend(usb)
     t0 = time.time()
     while time.time() - t0 < timeout:

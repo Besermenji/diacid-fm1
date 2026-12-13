@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
-# X0X in the browser: the host simulator compiled to WebAssembly (Emscripten), plus its page.
+# Diacid in the browser: the host simulator compiled to WebAssembly (Emscripten), plus its page.
 #   [X0X_VERSION=0.4-beta] web/emu/build.sh  ->  build/emu/{index.html, worklet.js, x0x.wasm}
 # Same sources and flags as host/build_host.sh (-ffp-contract=off, like the device).
 set -e
@@ -17,7 +17,7 @@ emcc -O2 -ffp-contract=off -std=gnu99 -Wall -Wno-unused-function -Wno-unused-par
     --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 \
     -o build/emu/x0x.wasm web/emu/x0x_web.c $U
 cp web/emu/index.html web/emu/worklet.js web/emu/words.js build/emu/
-# the screen reader's voice (the "This page's voice" choice): fm1-reader's tts.js and eSpeak NG, beside X0X
+# the screen reader's voice (the "This page's voice" choice): fm1-reader's tts.js and eSpeak NG, beside Diacid
 R=../fm1-reader/web
 if [ -f "$R/tts.js" ]; then
     rm -rf build/emu/reader && mkdir -p build/emu/reader

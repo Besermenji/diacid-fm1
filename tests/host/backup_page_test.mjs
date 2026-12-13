@@ -48,8 +48,8 @@ class ReplayLink {
   close() {}
   get done() { return this.i === this.log.length; }
 }
-const access1 = { inputs: new Map([["i", { name: "X0X FM-1", state: "connected", open: async () => {} }]]),
-                  outputs: new Map([["o", { name: "X0X FM-1", state: "connected", open: async () => {} }]]) };
+const access1 = { inputs: new Map([["i", { name: "Diacid FM-1", state: "connected", open: async () => {} }]]),
+                  outputs: new Map([["o", { name: "Diacid FM-1", state: "connected", open: async () => {} }]]) };
 {
   const link = new ReplayLink(tr.runs.backup);
   const dev = await PB.find(access1, () => link);
@@ -162,9 +162,9 @@ class FakeX0X {
     }
   }
 }
-const accessOf = (dev) => ({ inputs: new Map([["i", { name: "X0X FM-1", state: "connected", open: async () => {} }]]),
-                             outputs: new Map([["o", { name: "X0X FM-1", state: "connected", open: async () => {} }]]), dev });
-const connect = (dev) => PB.find(accessOf(dev), () => dev);
+const accessOf = (dev, name = "Diacid FM-1") => ({ inputs: new Map([["i", { name, state: "connected", open: async () => {} }]]),
+                             outputs: new Map([["o", { name, state: "connected", open: async () => {} }]]), dev });
+const connect = (dev, name) => PB.find(accessOf(dev, name), () => dev);
 const err = async (p) => { try { await p; return null; } catch (e) { return e; } };
 
 {
@@ -175,6 +175,11 @@ const err = async (p) => { try { await p; return null; } catch (e) { return e; }
   const code = await PB.restore(await connect(back), r.image);
   check(code === 0 && same(back.image, img) && back.asked === 1, "simulated X0X: restore, the device holds the backup byte for byte");
   check(back.req[0] === img.length && back.req[1] === PB.crc32(img), "... the request: its size and CRC-32");
+}
+for (const name of ["X0X VB RIG FM-1", "Felucca"]) {      // the earlier builds' port names are still found
+  const dev = new FakeX0X(img);
+  const c = await connect(dev, name);
+  check(c && c.name === name && same((await PB.backup(c.link)).image, img), `the port of an earlier build (${name}) is found`);
 }
 {
   const dev = new FakeX0X(other, { playing: true });
@@ -194,7 +199,7 @@ const err = async (p) => { try { await p; return null; } catch (e) { return e; }
   const e2 = await err(PB.restore(await connect(dev), bad));
   check(e2 && dev.req === null && same(dev.image, other), "... nothing sent");
 }
-for (const [what, magic, ver, want] of [["another version (2)", PB.MAGIC, 2, /another version of X0X/],
+for (const [what, magic, ver, want] of [["another version (2)", PB.MAGIC, 2, /another version of Diacid/],
                                         ["Polly's backup", [0x50, 0x4C, 0x59, 0x42], 2, /Polly backup/]]) {
   const old = img.slice();                                     // its CRCs right
   old.set(magic, 0);
@@ -210,12 +215,12 @@ for (const [what, magic, ver, want] of [["another version (2)", PB.MAGIC, 2, /an
 check(PB.VERSION === 1 && (img[4] | img[5] << 8) === 1, "the device's backups: version 1");
 {
   let e = null; try { PB.parse(Uint8Array.from(Buffer.from("not a backup at all".repeat(20)))); } catch (x) { e = x; }
-  check(e && /not an X0X backup/.test(e.message), "another file: not an X0X backup");
+  check(e && /not a Diacid backup/.test(e.message), "another file: not a Diacid backup");
 }
 {
   const dev = new FakeX0X(other, { identity: "FM-1_3000401" });
   const e = await err(connect(dev));
-  check(e && e.code === "model" && /not X0X/.test(e.message), "not X0X (Polly's identity): refused");
+  check(e && e.code === "model" && /not Diacid/.test(e.message), "not Diacid (Polly's identity): refused");
 }
 {
   const dev = new FakeX0X(img, { identity: "FM-1_8010500", newOta: true });
@@ -247,8 +252,8 @@ const restamped = (fmt, only = null) => {                      // the sound's an
   o.set(le32(PB.crc32(o.subarray(0, o.length - 4))), o.length - 4);
   return o;
 };
-check(PB.describe(PB.parse(img).objs) === "Data format 2: it restores into X0X 1.5 and later.", "the device's image: data format 2");
-check(/format 1: it restores into X0X 1\.4\.x only/.test(PB.describe(PB.parse(restamped(1)).objs)), "a 1.4 backup: 1.4.x only");
+check(PB.describe(PB.parse(img).objs) === "Data format 2: it restores into Diacid 1.5 and later.", "the device's image: data format 2");
+check(/format 1: it restores into Diacid 1\.4\.x only/.test(PB.describe(PB.parse(restamped(1)).objs)), "a 1.4 backup: 1.4.x only");
 for (const [what, file, identity, want] of [["a 1.4 backup into 1.5", restamped(1), "FM-1_8010500", /data format 1/],
                                             ["a 1.5 backup into 1.4.1", img, "FM-1_8010401", /runs 1\.4\.1, data format 1/],
                                             ["a restore into a dev build", img, "FM-1_800", /dev build/],

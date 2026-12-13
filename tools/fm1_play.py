@@ -280,11 +280,11 @@ class MidoOut:
 
 
 def find_port(backend, want=None):
-    """(the name of the FM-1's output port, every output): by its name, nothing is sent to ask. The ports of X0X's own
-    name first, then the ones I.PORT_RE knows (FM-1, Felucca, USB-MIDI...)."""
+    """(the name of the FM-1's output port, every output): by its name, nothing is sent to ask. The ports of Diacid's own
+    name first (then X0X's, the name of the earlier builds), then the ones I.PORT_RE knows (FM-1, Felucca, USB-MIDI...)."""
     outs = backend.output_names()
     pool = [n for n in outs if (want.lower() in n.lower() if want else I.PORT_RE.search(n))]
-    pool.sort(key=lambda n: "x0x" not in n.lower())
+    pool.sort(key=lambda n: 0 if "diacid" in n.lower() else 1 if "x0x" in n.lower() else 2)
     return (pool[0] if pool else None), outs
 
 

@@ -1,7 +1,7 @@
-# X0X editor protocol (SysEx over USB-MIDI)
+# Diacid editor protocol (SysEx over USB-MIDI)
 
 The firmware side is `firmware/src/app/editor.c`. It is a subset of Felucca's editor protocol: INFO and PING,
-so a tool can tell X0X is there and which version it runs. Felucca's parameter, preset, track and sample commands
+so a tool can tell Diacid is there and which version it runs. Felucca's parameter, preset, track and sample commands
 belong to its own instrument and get no reply.
 
 ## Framing

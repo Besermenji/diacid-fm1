@@ -117,11 +117,11 @@ def run(args, dev):
 
 ok(B.data_formats(objs) == [2] and B.settings_ok(objs), "the device's image: data format 2, this build's settings")
 rc, said = run(["info", path], None)
-ok(rc == 0 and "data format 2: restores into X0X 1.5 and later" in said, "info: the data format and where it goes")
+ok(rc == 0 and "data format 2: restores into Diacid 1.5 and later" in said, "info: the data format and where it goes")
 v1 = path + ".v1"
 open(v1, "wb").write(restamped(1))
 rc, said = run(["info", v1], None)
-ok(rc == 0 and "data format 1: restores into X0X 1.4.x only" in said, "info: a 1.4 backup")
+ok(rc == 0 and "data format 1: restores into Diacid 1.4.x only" in said, "info: a 1.4 backup")
 for what, file, ident, want in (("a 1.4 backup into 1.5", v1, "FM-1_8010500", "data format 1"),
                                 ("a 1.5 backup into 1.4.1", path, "FM-1_8010401", "runs 1.4.1, data format 1"),
                                 ("a restore into a dev build", path, "FM-1_800", "dev build")):

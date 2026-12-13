@@ -1,4 +1,4 @@
-# Building X0X
+# Building Diacid
 
 The build makes three files in `build/`:
 
@@ -6,7 +6,7 @@ The build makes three files in `build/`:
 | --- | --- |
 | `x0x.bin` | the firmware app |
 | `loader/ota.bin` | the update loader |
-| `x0x.fwsc` | the installable package (app + loader) |
+| `diacid.fwsc` | the installable package (app + loader) |
 
 ## Prerequisites (macOS)
 
@@ -41,7 +41,7 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations
 (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
 
-`./build.sh --release 0.1-beta` makes a release build; the package is `build/x0x-0.1-beta.fwsc`.
+`./build.sh --release 0.1-beta` makes a release build; the package is `build/diacid-0.1-beta.fwsc`.
 
 On macOS with podman instead of Docker, put a `docker` script that runs `exec podman "$@"` first
 on your PATH. `X0X_JOBS` (default 4) limits parallel compiles: a podman machine drops
@@ -63,7 +63,7 @@ tests/run_tests.sh
 Runs, on the build machine: the maths library against libm; the sequencer and TB-3PO
 (against schwung-tb3po, from `../schwung-tb3po` or `TB3PO_REF`); the 303 against schwung-303 (the
 script in `tests/host/` says where it looks for the source); flash storage; Felucca's update-path
-tests against `build/x0x.fwsc` (the loader test needs `AC79_SDK`); and the whole app in the
+tests against `build/diacid.fwsc` (the loader test needs `AC79_SDK`); and the whole app in the
 simulator (`tests/scenarios/*.x0x`), with its screenshots and audio in `build/scenarios/`.
 
 `host/build_host.sh` builds the simulator alone; `build/host/x0x_host SCRIPT OUTDIR` runs one
@@ -104,7 +104,7 @@ Prerequisites); unset, it is `python3`.
 | `fm1_pattern` | pattern `n` (1-32): the program change, on channel 10 (`channel` overrides), that the PC map ties to it. The map is read from `x0b` (a backup: `fm1_backup`) or from a `song` (on `base`); a pattern with no PC is said, nothing sent. Warns when the backup's PC IN CH is not that channel |
 | `fm1_cc` | a knob of a part turned by CC on its channel: 303A / 303B `cutoff` 16, `resonance` 17, `envmod` 18, `decay` 19, `accent` 20, `drive` 22; the STAB's, from the manual's table (`cutoff`, `reso`, `envmod`, `fdecay`, `shape`, `attack`, `decay`, `volume`, `sustn`, `rel`, `detune`, `drive`, and FM's `mod`, `fine`, `index`, `fdbk`, `ienv`, `idecay`, `car`, `drift`). `value` 0-127, or `move` (`{from, to, seconds}`: a sweep in the background). The answer is in musical words |
 | `fm1_panic` | stops what `fm1_audition` and `fm1_cc` are playing, then sends all sound off, all notes off and a note-off for every note on each part channel (2-6; `channels` overrides) |
-| `list_packages` | each `vbrig-*.fwsc` in `$X0X_FIRMWARE_DIR`: its version, FM-1 id, data format, and whether its sha256 matches the `SHA256SUMS` there. Reads files only: never touches the FM-1 |
+| `list_packages` | each `diacid-*.fwsc` (and the earlier `vbrig-*.fwsc`) in `$X0X_FIRMWARE_DIR`: its version, FM-1 id, data format, and whether its sha256 matches the `SHA256SUMS` there. Reads files only: never touches the FM-1 |
 | `fm1_flash` | a release package onto the FM-1 (`package`: a file name from `list_packages`; `confirm`: the package's FM-1 id). Checks the sha256, identifies the FM-1, backs it up to `build/backups/before-flash-ID-TIME.x0b`, runs `tools/fm1_install.py`. The reply gives the old and the new id, the backup and the way-back package, and says when the data format changes. Flashes nothing else than a package of `$X0X_FIRMWARE_DIR` |
 
 The simulator and song tools rebuild it first when a source is newer than it; `run_tests` always rebuilds it. A script run's and a render's files go to `build/mcp/<tool>-<time>/`; the song tools write only the file named. Only the `fm1_*` tools reach an FM-1.
@@ -137,7 +137,7 @@ project, taken just before, so what a song does not name stays. The way-back bac
 #### Flashing a release: `list_packages` and `fm1_flash`
 
 Set `X0X_FIRMWARE_DIR` (in the `env` block of the user settings, then `/mcp`) to the absolute path of a directory
-**outside `build/`** that holds the release packages, named `vbrig-*.fwsc`, and a `SHA256SUMS` for them (`sha256sum`'s
+**outside `build/`** that holds the release packages, named `diacid-*.fwsc` (the earlier ones, shipped as `vbrig-*.fwsc`, are listed too), and a `SHA256SUMS` for them (`sha256sum`'s
 lines: `<64 hex>  <file name>`). `list_packages` lists them with their version, FM-1 id (`FM-1_8XXYYZZ`), data format and
 whether the sha256 matches. Both tools refuse when the variable is unset, not absolute, or inside `build/`.
 
@@ -174,7 +174,7 @@ flashes a real FM-1 before a release.
 what was sent is on record). **The Mac keeps the time**: the subprocess plays the notes against its clock, so use
 `fm1_audition` when the TR-8S is stopped. If it runs, its notes come in with these. Nothing here can stop or start it:
 **clock, Start/Continue/Stop (`F8`-`FC`), SysEx and every other system byte are refused**, before the port is opened
-(there is no argument that carries a message of its own). The FM-1 is found by its port name (X0X, FM-1, Felucca...)
+(there is no argument that carries a message of its own). The FM-1 is found by its port name (Diacid, X0X, FM-1, Felucca...)
 and the reply names the port; nothing is sent to ask who it is.
 
 A line (`fm1_audition`) and a sweep (`fm1_cc` with `move`) go on in their own subprocess after the call returns. A new
@@ -189,14 +189,14 @@ To listen to the whole rig (the FM-1 and the TR-8S together), use tr8s-mcp `audi
 
 ## Install
 
-X0X's web installer is <https://charlesvestal.github.io/fm1-x0x/install/> (Felucca's, at
+Diacid's web installer is <https://besermenji.github.io/diacid-fm1/install/> (once the site is published; Felucca's, at
 hugelton.github.io, installs Felucca). To install your own build, use the command line, or a local
 copy of the site (below).
 
 From the command line (needs `pip3 install mido python-rtmidi`):
 
 ```
-python3 tools/fm1_install.py build/x0x.fwsc
+python3 tools/fm1_install.py build/diacid.fwsc
 python3 tools/fm1_install.py --info          # identity of the connected FM-1
 ```
 
@@ -205,7 +205,7 @@ Or, to install your own build from the web installer, make a local copy of the s
 
 ```
 ./build.sh --release 0.1-beta                     # the site wants a release build (identity FM-1_9XY)
-python3 tools/make_pages.py build/x0x-0.1-beta.fwsc 0.1-beta build/pages
+python3 tools/make_pages.py build/diacid-0.1-beta.fwsc 0.1-beta build/pages
 cd build/pages && python3 -m http.server 8000
 # open http://localhost:8000/install/
 ```
@@ -221,8 +221,8 @@ Troubleshooting); otherwise recovery needs [FM-1-transporter](https://github.com
 Push a version tag (for example `v1.1.1`) to run `.github/workflows/release.yml`. It calls
 [`zvenson/fm1-build` at `v1`](https://github.com/zvenson/fm1-build/tree/v1), the same reviewed
 builder used by [Melodee](https://github.com/keremimo/melodee/commit/4f5fb6df7cb5573bd4694df78f81a0a416c0dfd2).
-The builder runs X0X's `./build.sh --release VERSION` and `tests/run_tests.sh`, then signs
-GitHub build provenance for both `x0x-VERSION.fwsc` and `x0x-VERSION-app.bin`. The reference
+The builder runs Diacid's `./build.sh --release VERSION` and `tests/run_tests.sh`, then signs
+GitHub build provenance for both `diacid-VERSION.fwsc` and `diacid-VERSION-app.bin`. The reference
 engines used by the host tests are fetched at fixed commits. Test failures block attestation
 and publication.
 
@@ -236,10 +236,10 @@ To verify a downloaded release package yourself (requires GitHub CLI authenticat
 
 ```sh
 tag=v1.1.1
-repo=charlesvestal/fm1-x0x
+repo=Besermenji/diacid-fm1
 gh release download "$tag" --repo "$repo" --dir build/verify --pattern '*.fwsc'
 git fetch origin "refs/tags/$tag:refs/tags/$tag"
-gh attestation verify "build/verify/x0x-${tag#v}.fwsc" --repo "$repo" \
+gh attestation verify "build/verify/diacid-${tag#v}.fwsc" --repo "$repo" \
   --signer-workflow zvenson/fm1-build/.github/workflows/build.yml \
   --source-ref "refs/tags/$tag" --source-digest "$(git rev-parse "$tag^{commit}")"
 ```
@@ -251,4 +251,4 @@ shared builder's signed attestations as evidence that a package was built from s
 GitHub Pages remains a separate publication step. Download the attested `.fwsc` from the
 release into `build/`, then run `tools/publish_pages.sh VERSION`. This builds the landing page,
 web installer, manual and emulator with `tools/make_pages.py` and pushes the site, including
-that exact firmware package, to `gh-pages` at <https://charlesvestal.github.io/fm1-x0x/>.
+that exact firmware package, to `gh-pages` at <https://besermenji.github.io/diacid-fm1/>.
