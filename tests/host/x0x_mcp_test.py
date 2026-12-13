@@ -88,7 +88,7 @@ def loudest(path, a, b):
 
 try:
     r = send("initialize", {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "t"}})
-    check(r["result"]["protocolVersion"] == "2025-03-26" and r["result"]["serverInfo"]["name"] == "x0x",
+    check(r["result"]["protocolVersion"] == "2025-03-26" and r["result"]["serverInfo"]["name"] == "diacid",
           "initialize echoes the client's protocol version")
     send("notifications/initialized", notify=True)
     r = send("ping")
@@ -434,7 +434,7 @@ try:
                   f"{name} with no FM-1 says so")
         setdev()
         r = call("fm1_identify", {})
-        check(not r["result"]["isError"] and "FM-1_8010700 [running]" in said(r) and "X0X 1.7, data format 2" in said(r)
+        check(not r["result"]["isError"] and "FM-1_8010700 [running]" in said(r) and "Diacid 1.7, data format 2" in said(r)
               and "restores on it" in said(r) and "cannot tell whether the FM-1 is playing" in said(r)
               and image() == base.read_bytes(), "fm1_identify: the identity, the data format and a match; nothing written")
         setdev(identity="FM-1_8010401")
@@ -577,7 +577,7 @@ try:
         t0 = time.time()
         r = call("fm1_audition", {"part": "303A", "chart": chart, "tempo": 275, "loops": 4})
         back = time.time() - t0
-        check(not r["result"]["isError"] and "playing 303A on channel 2 (GLO's default" in said(r) and ", port X0X FM-1" in said(r)
+        check(not r["result"]["isError"] and "playing 303A on channel 2 (GLO's default" in said(r) and ", port Diacid FM-1" in said(r)
               and "10 steps" in said(r) and "4 loops" in said(r) and "Nothing is written" in said(r)
               and "stop it first" in said(r), "fm1_audition: what plays, on which channel and port, nothing written to the FM-1")
         check(back < want_end * 4 * 0.5, f"fm1_audition returns while the line plays on ({back:.2f} s of {want_end * 4:.2f} s)")
@@ -817,7 +817,8 @@ try:
               "vbrig-1.4.1.fwsc": mkpkg("FM-1_8010401", seed=3), "vbrig-1.8.fwsc": mkpkg("FM-1_8010800", seed=4),
               "vbrig-noloader.fwsc": mkpkg("FM-1_8010900", marker=False, seed=5),
               "vbrig-stock.fwsc": mkpkg("FM-1_9001008", seed=6), "vbrig-dev.fwsc": mkpkg("FM-1_800", seed=7),
-              "vbrig-bad.fwsc": mkpkg("FM-1_8011000", seed=8), "vbrig-1.3.fwsc": mkpkg("FM-1_8010300", seed=9)}
+              "vbrig-bad.fwsc": mkpkg("FM-1_8011000", seed=8), "vbrig-1.3.fwsc": mkpkg("FM-1_8010300", seed=9),
+              "diacid-2.0.fwsc": mkpkg("FM-1_8020000", seed=10)}          # (releases under the new name: diacid-*)
         for n_, b_ in pk.items():
             (FW / n_).write_bytes(b_)
         (FW / "SHA256SUMS").write_text("".join(f"{'a' * 64 if n_ == 'vbrig-bad.fwsc' else sha(b_)}  {n_}\n"
@@ -834,8 +835,8 @@ try:
         r = call("list_packages", {})
         t = said(r)
         check(not r["result"]["isError"] and len(calls()) == 0, "list_packages makes no call to the FM-1")
-        check("vbrig-1.7.fwsc: X0X 1.7, FM-1 id FM-1_8010700, data format 2" in t and "sha256 matches" in t
-              and sha(pk["vbrig-1.7.fwsc"]) in t and "vbrig-1.4.1.fwsc: X0X 1.4.1, FM-1 id FM-1_8010401, data format 1" in t,
+        check("vbrig-1.7.fwsc: version 1.7, FM-1 id FM-1_8010700, data format 2" in t and "sha256 matches" in t
+              and sha(pk["vbrig-1.7.fwsc"]) in t and "vbrig-1.4.1.fwsc: version 1.4.1, FM-1 id FM-1_8010401, data format 1" in t,
               "list_packages: each package's version, FM-1 id, data format and sha256")
         check("vbrig-bad.fwsc" in t and "does NOT match" in t and "vbrig-1.8.fwsc" in t and "not listed in SHA256SUMS" in t
               and t.count("fm1_flash refuses it") == 2, "list_packages: a sha that does not match and one not listed are said, and refused")
@@ -845,6 +846,8 @@ try:
               "list_packages: what is not a package of ours says why")
         check("vbrig-1.3.fwsc: not flashable" in t and "before 1.4" in t, "list_packages: a package before 1.4 is not flashable (no backup of it)")
         check(t.index("vbrig-1.4.1") < t.index("vbrig-1.6") < t.index("vbrig-1.7.fwsc"), "list_packages: oldest version first")
+        check("diacid-2.0.fwsc: version 2.0, FM-1 id FM-1_8020000" in t and t.index("vbrig-1.7.fwsc") < t.index("diacid-2.0.fwsc"),
+              "list_packages: a diacid-* release is listed with the earlier vbrig-* ones, by version")
         r = send("tools/call", {"name": "list_packages", "arguments": {"x": 1}})
         check("error" in r, "list_packages takes no arguments")
 
@@ -864,12 +867,13 @@ try:
             ("a sha not listed", {"package": "vbrig-1.8.fwsc", "confirm": "FM-1_8010800"}, "not listed in SHA256SUMS"),
             ("a wrong confirm", {"package": "vbrig-1.7.fwsc", "confirm": "FM-1_8010600"}, "is not the FM-1 id of vbrig-1.7.fwsc"),
             ("a version as confirm", {"package": "vbrig-1.7.fwsc", "confirm": "1.7"}, "is not the FM-1 id"),
-            ("build/x0x.fwsc", {"package": "build/x0x.fwsc", "confirm": "FM-1_800"}, "not a path"),
-            ("../build/", {"package": "../build/release-1.7/x0x-1.7.fwsc", "confirm": "FM-1_8010700"}, "not a path"),
-            ("an absolute build path", {"package": str(ROOT / "build" / "release-1.7" / "x0x-1.7.fwsc"), "confirm": "FM-1_8010700"},
+            ("build/diacid.fwsc", {"package": "build/diacid.fwsc", "confirm": "FM-1_800"}, "not a path"),
+            ("../build/", {"package": "../build/release-1.7/diacid-1.7.fwsc", "confirm": "FM-1_8010700"}, "not a path"),
+            ("an absolute build path", {"package": str(ROOT / "build" / "release-1.7" / "diacid-1.7.fwsc"), "confirm": "FM-1_8010700"},
              "not a path"),
             ("a path in the directory", {"package": f"{FW}/vbrig-1.7.fwsc", "confirm": "FM-1_8010700"}, "not a path"),
-            ("another name than vbrig-*", {"package": "x0x-1.7.fwsc", "confirm": "FM-1_8010700"}, "not a path"),
+            ("another name than diacid-* or vbrig-*", {"package": "x0x-1.7.fwsc", "confirm": "FM-1_8010700"}, "not a path"),
+            ("a diacid-* package, a wrong confirm", {"package": "diacid-2.0.fwsc", "confirm": "FM-1_8010700"}, "is not the FM-1 id of diacid-2.0.fwsc"),
             ("a link to a file elsewhere", {"package": "vbrig-link.fwsc", "confirm": "FM-1_8010700"}, "is a link"),
             ("a link into build/", {"package": "vbrig-inbuild.fwsc", "confirm": "FM-1_8010700"}, "is a link"),
             ("a file that is not there", {"package": "vbrig-none.fwsc", "confirm": "FM-1_8010700"}, "no package vbrig-none.fwsc"),
@@ -906,7 +910,7 @@ try:
         for ident_, kw, words in (
                 ("FM-1_8010600", {"present": False}, "FM-1 not found"),
                 ("FM-1_9001008", {}, "X0X's own release"),
-                ("FM-1_700", {}, "not X0X"),
+                ("FM-1_700", {}, "not Diacid"),
                 ("FM-1_8010300", {}, "before 1.4"),
                 ("FM-1_8010700", {}, "already runs FM-1_8010700"),
                 ("FM-1_8010600", {"playing": True, "unsaved": True}, "stop the TR-8S"),

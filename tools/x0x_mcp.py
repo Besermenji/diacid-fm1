@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""X0X MCP server: builds, tests, simulator runs, song files and listening as tools for Claude Code.
+"""Diacid MCP server: builds, tests, simulator runs, song files and listening as tools for Claude Code.
 
 JSON-RPC 2.0 over stdio, one JSON object per line. Standard library only. stdout carries protocol and nothing
 else; logs go to stderr. The tools build, test, run the host simulator, read and write files and play a WAV on this
@@ -139,7 +139,7 @@ def t_build_firmware(args):
     summary = [ln for ln in out.splitlines() if re.search(r"\bimage \d+ B\b", ln)]
     msg = "firmware build ok\n" + ("\n".join(summary) if summary else tail(out, 10))
     if rel:
-        pkg = ROOT / "build" / f"x0x-{rel}.fwsc"
+        pkg = ROOT / "build" / f"diacid-{rel}.fwsc"
         msg += f"\npackage: {pkg.relative_to(ROOT)}" + ("" if pkg.exists() else " (not found)")
     return [text(msg)]
 
@@ -518,11 +518,11 @@ def fm1_format_note(ident, mode, want):
                        f"install a release first")
     have = x0x_backup.format_of(v)
     if have is None:
-        return False, f"it runs X0X {x0x_backup.vtext(v)}, before 1.4: another backup format"
+        return False, f"it runs Diacid {x0x_backup.vtext(v)}, before 1.4: another backup format"
     if have != want:
-        return False, (f"it runs X0X {x0x_backup.vtext(v)}, data format {have}; this is in data format {want} "
+        return False, (f"it runs Diacid {x0x_backup.vtext(v)}, data format {have}; this is in data format {want} "
                        f"(a restore of the other would give an empty project)")
-    return True, f"X0X {x0x_backup.vtext(v)}, data format {have}: a project in data format {want} restores on it"
+    return True, f"Diacid {x0x_backup.vtext(v)}, data format {have}: a project in data format {want} restores on it"
 
 
 def t_fm1_identify(args):
@@ -637,14 +637,23 @@ def t_fm1_restore(args):
 
 
 # ------------------------------------------------------- flashing a release package ---
-# list_packages and fm1_flash. The packages are the files PKG_GLOB under $X0X_FIRMWARE_DIR, each against the SHA256SUMS
+# list_packages and fm1_flash. The packages are the files PKG_GLOBS under $X0X_FIRMWARE_DIR, each against the SHA256SUMS
 # of that directory. fm1_flash flashes the bytes it hashed (a copy in build/mcp/), by tools/fm1_install.py on
 # $X0X_MIDI_PYTHON, after identifying the FM-1 and backing it up. list_packages never touches the FM-1.
-PKG_GLOB = "vbrig-*.fwsc"
+PKG_GLOBS = ("diacid-*.fwsc", "vbrig-*.fwsc")        # releases under their name; vbrig-*: the earlier ones, as they were shipped
+PKG_TEXT = " or ".join(PKG_GLOBS)
 SUMS = "SHA256SUMS"
 BUILD = (ROOT / "build").resolve()                   # (build/ may itself be a link)
 SUM_WORDS = {"ok": "sha256 matches", "MISMATCH": "sha256 does NOT match", "not listed": f"sha256 not listed in {SUMS}",
              "no SHA256SUMS": f"there is no {SUMS}", "unreadable": "cannot be read"}
+
+
+def is_pkg_name(name):
+    return any(fnmatch.fnmatchcase(name, g) for g in PKG_GLOBS)
+
+
+def pkg_files(d):
+    return sorted({p for g in PKG_GLOBS for p in d.glob(g)})
 
 
 def inside_build(p):
@@ -656,7 +665,7 @@ def firmware_dir(what):
     v = os.environ.get("X0X_FIRMWARE_DIR")
     if not v:
         raise ToolError(f"{what}: X0X_FIRMWARE_DIR is not set. Set it to the absolute path of the directory that holds "
-                        f"the {PKG_GLOB} packages and their {SUMS} (not under build/), in the env block of the user "
+                        f"the {PKG_TEXT} packages and their {SUMS} (not under build/), in the env block of the user "
                         f"settings or the shell, and reconnect this server (/mcp). Nothing was sent.")
     if not os.path.isabs(v):
         raise ToolError(f"{what}: X0X_FIRMWARE_DIR={v} is not an absolute path. Nothing was sent.")
@@ -722,8 +731,8 @@ def pkg_info(path, sums):
 
 def pkg_path(d, name, what):
     """The package NAME in directory D (real): a bare file name, a regular file, not a link, not from build/."""
-    if name != Path(name).name or ".." in name or "\\" in name or not fnmatch.fnmatchcase(name, PKG_GLOB):
-        raise ToolError(f"{what}: package is a file name from list_packages ({PKG_GLOB}, in X0X_FIRMWARE_DIR), not a "
+    if name != Path(name).name or ".." in name or "\\" in name or not is_pkg_name(name):
+        raise ToolError(f"{what}: package is a file name from list_packages ({PKG_TEXT}, in X0X_FIRMWARE_DIR), not a "
                         f"path: {name!r}. Nothing was sent.")
     p = d / name
     if p.is_symlink():
@@ -741,8 +750,8 @@ def t_list_packages(args):
     reject_unknown(args, [])
     d = firmware_dir("list_packages")
     sums = read_sums(d)
-    files = sorted(d.glob(PKG_GLOB))
-    lines = [f"{d}: {len(files)} package(s) ({PKG_GLOB}); " + (f"{SUMS} found" if sums is not None else f"NO {SUMS}")]
+    files = pkg_files(d)
+    lines = [f"{d}: {len(files)} package(s) ({PKG_TEXT}); " + (f"{SUMS} found" if sums is not None else f"NO {SUMS}")]
     rows = []
     for p in files:
         if p.is_symlink():
@@ -754,7 +763,7 @@ def t_list_packages(args):
             continue
         fmt = i["fmt"]
         fmt_words = f"data format {fmt} ({x0x_backup.releases(fmt)})"
-        row = (f"{p.name}: X0X {x0x_backup.vtext(i['ver'])}, FM-1 id {i['id']}, {fmt_words}; {SUM_WORDS[i['sum']]}; "
+        row = (f"{p.name}: version {x0x_backup.vtext(i['ver'])}, FM-1 id {i['id']}, {fmt_words}; {SUM_WORDS[i['sum']]}; "
                f"sha256 {i['sha']}")
         rows.append((i["ver"], p.name, row + ("" if i["sum"] == "ok" else "; fm1_flash refuses it")))
     lines += [r for _, _, r in sorted(rows, key=lambda r: (r[0], r[1]))]
@@ -833,7 +842,7 @@ def flash_format_note(old, new, bk):
 def way_back(d, sums, old, skip):
     """the packages in D that would put the FM-1's old identity back: sha ok, ours, identity OLD"""
     found = []
-    for p in sorted(d.glob(PKG_GLOB)):
+    for p in pkg_files(d):
         if p.name == skip or p.is_symlink():
             continue
         i = pkg_info(p, sums)
@@ -872,10 +881,10 @@ def t_fm1_flash(args):
         raise ToolError(f"{what}: the FM-1 runs {ident}, X0X's own release: this flashes our build over our build "
                         f"(FM-1_8XXYYZZ). Nothing was sent.")
     if not ident.startswith(x0x_backup.X0X):
-        raise ToolError(f"{what}: the FM-1 runs {ident}, not X0X ({x0x_backup.X0X}XXYYZZ): there is no backup format for "
+        raise ToolError(f"{what}: the FM-1 runs {ident}, not Diacid ({x0x_backup.X0X}XXYYZZ): there is no backup format for "
                         f"it, so this does not flash it. Nothing was sent.")
     if old_v and x0x_backup.format_of(old_v) is None:
-        raise ToolError(f"{what}: the FM-1 runs X0X {x0x_backup.vtext(old_v)}, before 1.4: its project cannot be backed up "
+        raise ToolError(f"{what}: the FM-1 runs Diacid {x0x_backup.vtext(old_v)}, before 1.4: its project cannot be backed up "
                         f"first. Nothing was sent.")
     if ident == info["id"]:
         raise ToolError(f"{what}: the FM-1 already runs {ident}: nothing to flash. Nothing was sent.")
@@ -1385,7 +1394,7 @@ TOOLS = {
                     "must be stopped (stop the TR-8S). The reply names both files. Claude Code asks first.",
                     obj({"song": S, "x0b": S})),
     "list_packages": (t_list_packages,
-                      "List the release packages (vbrig-*.fwsc) in X0X_FIRMWARE_DIR: each one's version, FM-1 id, data "
+                      "List the release packages (diacid-*.fwsc, and the earlier vbrig-*.fwsc) in X0X_FIRMWARE_DIR: each one's version, FM-1 id, data "
                       "format, and whether its sha256 matches the SHA256SUMS there. Reads files only: it never touches "
                       "the FM-1 and writes nothing.", obj({})),
     "fm1_flash": (t_fm1_flash,
@@ -1467,7 +1476,7 @@ def handle(msg):
         pv = params.get("protocolVersion")
         return {"jsonrpc": "2.0", "id": rid, "result": {
             "protocolVersion": pv if isinstance(pv, str) and pv else DEFAULT_PROTOCOL,
-            "capabilities": {"tools": {}}, "serverInfo": {"name": "x0x", "version": "1"}}}
+            "capabilities": {"tools": {}}, "serverInfo": {"name": "diacid", "version": "1"}}}
     if method == "ping":
         return {"jsonrpc": "2.0", "id": rid, "result": {}}
     if method == "tools/list":

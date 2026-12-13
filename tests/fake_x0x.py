@@ -49,7 +49,7 @@ class FakeX0X:
         self.req, self.asked, self.pull, self.wanted, self.reads = None, 0, None, None, 0
 
     def input_names(self):
-        return ["X0X FM-1"]
+        return ["Diacid FM-1"]
 
     output_names = input_names
 

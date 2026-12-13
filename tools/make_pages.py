@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Make the X0X site for GitHub Pages (https://charlesvestal.github.io/fm1-x0x/):
+"""Make the Diacid site for GitHub Pages (https://besermenji.github.io/diacid-fm1/):
 
-  index.html                  what X0X is, and the three ways in: install, manual, source
-  emu/                        X0X in the browser (web/emu: build/emu, from web/emu/build.sh), with the screen reader
+  index.html                  what Diacid is, and the ways in: install, manual, source
+  emu/                        Diacid in the browser (web/emu: build/emu, from web/emu/build.sh), with the screen reader
                               (words.js, words/ below, and fm1-reader's voice in emu/reader/)
   install/index.html          the web installer (web/x0x_installer.html, with fm1pkg.js, fm1ota.js
                               and the package's metadata inlined; Chrome or Edge, Web MIDI)
   backup/index.html           the project to a file and back (web/backup/index.html; Chrome or Edge, Web MIDI)
   manual/index.html, img/     the manual (tools/manual_html.py, from docs/MANUAL.md)
-  firmware/x0x-VERSION.fwsc   the package the installer writes; also the download
+  firmware/diacid-VERSION.fwsc   the package the installer writes; also the download
 
-  tools/make_pages.py build/x0x-0.1-beta.fwsc 0.1-beta OUT_DIR
+  tools/make_pages.py build/diacid-0.1-beta.fwsc 0.1-beta OUT_DIR
 
 The package must be a release build (./build.sh --release X.Y-beta): its identity, FM-1_8XXYYZZ, is
 what the installer checks the download against and what the FM-1 reports after the install."""
@@ -27,15 +27,36 @@ SRC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SRC / "web"))
 from make_site import product_of, strip_module  # noqa: E402  (Felucca's: the package format)
 
-REPO = "https://github.com/charlesvestal/fm1-x0x"
+REPO = "https://github.com/Besermenji/diacid-fm1"
+
+# The licence texts a package travels with (LICENSING.md, "Notices a release carries"): the GPL and the
+# Apache-2.0 text for the JieLi SDK files inside every package, the two fonts' OFL texts, the licensing
+# notes. release.yml attaches the same files to the GitHub release.
+NOTICES = ("LICENSE", "LICENSING.md", "LICENSES/Apache-2.0.txt",
+           "assets/fonts/Barlow-OFL.txt", "assets/fonts/Terminus-LICENSE.txt")
+
+NOTICES_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diacid: licences</title></head>
+<body style="font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem">
+<h1>Licences that go with the Diacid package</h1>
+<ul>
+<li><a href="LICENSE">LICENSE</a>: GPL-3.0, the licence of Diacid.</li>
+<li><a href="LICENSING.md">LICENSING.md</a>: where each part comes from and under which licence.</li>
+<li><a href="Apache-2.0.txt">Apache-2.0.txt</a>: covers the JieLi AC79 SDK files in every package
+(<code>uboot.boot</code>, <code>cfg_tool.bin</code>, <code>eq_cfg_hw.bin</code>).</li>
+<li><a href="Barlow-OFL.txt">Barlow-OFL.txt</a> and <a href="Terminus-LICENSE.txt">Terminus-LICENSE.txt</a>:
+SIL OFL 1.1, the two fonts the screen is drawn with.</li>
+</ul></body></html>
+"""
 
 LANDING = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X0X for the FM-1</title>
-<meta name="description" content="X0X is firmware for the M-VAVE FM-1, with two 303s, a chord STAB and TB-3PO.">
+<title>Diacid for the FM-1</title>
+<meta name="description" content="Diacid is firmware for the M-VAVE FM-1, with two 303s, a chord STAB and TB-3PO.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
@@ -69,19 +90,20 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </head>
 <body>
 <main>
-<h1>X0X</h1>
-<p class="lede">X0X is firmware for the M-VAVE FM-1. It plays two 303s and a chord STAB, and TB-3PO writes their
+<h1>Diacid</h1>
+<p class="lede">Diacid is firmware for the M-VAVE FM-1. It plays two 303s and a chord STAB, and TB-3PO writes their
 lines for you. Write patterns, arrange them into a song and record your knob moves.</p>
-<div class="status">X0X installs and uninstalls the way Felucca does, and the installer can put M-VAVE's own firmware back. You
+<div class="status">Diacid installs and uninstalls the way Felucca does, and the installer can put M-VAVE's own firmware back. You
 install it at your own risk.</div>
-<nav class="ways" aria-label="Get X0X">
+<nav class="ways" aria-label="Get Diacid">
   <a href="emu/"><strong>Try it in the browser</strong><span>Listen right here, and play it with a mouse, a touch screen or the keyboard. It runs the same code as the FM-1, so you don't need one.</span></a>
   <div class="card"><strong><a href="install/">Install v__VERSION__</a></strong><span>Connect your FM-1 by USB and install from Chrome or Edge. There's nothing to install on your computer.</span></div>
   <a href="manual/"><strong>Manual</strong><span>Get started in ten steps, then read about everything else.</span></a>
   <a href="backup/"><strong>Back up your project</strong><span>Save your project to a file and load it back later. You can keep as many as you like.</span></a>
-  <a href="https://charlesvestal.github.io/fm1-reader/"><strong>Screen reader</strong><span>Hear what the screen shows, in the page's own voice or through your own screen reader.</span></a>
+  <a href="https://charlesvestal.github.io/fm1-reader/"><strong>Screen reader</strong><span>Hear what the screen shows, in the page's own voice or through your own screen reader. FM-1 Screen Reader is Charles Vestal's.</span></a>
   <a href="firmware/__PKG__"><strong>Download __PKG__</strong><span>For the command-line installer: <code>python3 tools/fm1_install.py __PKG__</code></span></a>
-  <a href="__REPO__"><strong>Source</strong><span>On GitHub under GPL-3.0. Built on Felucca by Hügelton Instruments.</span></a>
+  <a href="firmware/notices/"><strong>Licences</strong><span>GPL-3.0 for Diacid, Apache-2.0 for the JieLi SDK files in the package, SIL OFL for the fonts: the texts and what each covers.</span></a>
+  <a href="__REPO__"><strong>Source</strong><span>On GitHub under GPL-3.0. Based on X0X by Charles Vestal, modified by Besermenji, and built on Felucca by Hügelton Instruments.</span></a>
 </nav>
 <p class="small">To go back to the official firmware, use M-VAVE's own updater, M-UPGRADE, from
 <a href="https://www.m-vave.com/download">m-vave.com/download</a>. M-UPGRADE 3.11 finds v__VERSION__ but not older
@@ -100,12 +122,16 @@ def main(pkg, version, out):
         raise SystemExit(f"{pkg}: identity {product!r}: make a release build (./build.sh --release X.Y-beta)")
     if b"FELUCCA-LOADER-1" not in raw:
         raise SystemExit(f"{pkg}: no update loader in it")
-    name = f"x0x-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
+    name = f"diacid-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
     if out.exists():
         shutil.rmtree(out)
     for d in ("install", "manual", "firmware", "backup"):
         (out / d).mkdir(parents=True)
     shutil.copy(pkg, out / "firmware" / name)
+    (out / "firmware" / "notices").mkdir()
+    for n in NOTICES:
+        shutil.copy(SRC / n, out / "firmware" / "notices" / Path(n).name)
+    (out / "firmware" / "notices" / "index.html").write_text(NOTICES_PAGE, encoding="utf-8")
     # the installer
     page = (SRC / "web" / "x0x_installer.html").read_text(encoding="utf-8")
     lib = strip_module((SRC / "web" / "fm1pkg.js").read_text(encoding="utf-8")) + "\n" + \
@@ -130,13 +156,6 @@ def main(pkg, version, out):
     shutil.copytree(emu, out / "emu")
     # the screen reader's words files (fm1-reader): every one ever made, for the devices that point at them
     shutil.copytree(SRC / "web" / "words", out / "words")
-    (out / "reader").mkdir()                     # (the screen reader's first test address: moved)
-    (out / "reader" / "index.html").write_text(
-        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Screen reader · X0X</title>\n'
-        '<meta http-equiv="refresh" content="0; url=https://charlesvestal.github.io/fm1-reader/">\n</head>\n<body>\n<main>\n'
-        '<h1>The screen reader has moved</h1>\n<p>It is now at <a href="https://charlesvestal.github.io/fm1-reader/">'
-        'charlesvestal.github.io/fm1-reader</a>.</p>\n</main>\n</body>\n</html>\n', encoding="utf-8")
     (out / ".nojekyll").write_text("")
     print(f"site: {out}: index.html, install/ ({product}), manual/, backup/, firmware/{name} ({len(raw)} B)")
 

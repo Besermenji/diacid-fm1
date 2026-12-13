@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Read and write the FM-1's registers over USB-MIDI, through a development build of X0X
+"""Read and write the FM-1's registers over USB-MIDI, through a development build of Diacid
 (X0X_DEBUG=1 ./build.sh; the commands are in firmware/src/app/editor.c and refuse anything outside
 a few register and RAM ranges). Needs mido with python-rtmidi.
 
@@ -28,7 +28,7 @@ def r35(b, i):
 
 
 def ask(cmd, args, timeout=3.0):
-    name = next((n for n in mido.get_output_names() if "FM-1" in n or "X0X" in n), None)
+    name = next((n for n in mido.get_output_names() if "FM-1" in n or "Diacid" in n or "X0X" in n), None)
     if not name:
         sys.exit("fm1_debug: no FM-1 MIDI port")
     with mido.open_input(name) as i, mido.open_output(name) as o:

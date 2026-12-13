@@ -3,7 +3,7 @@
 """The manual's figures, drawn (no photographs: M-VAVE's and Felucca's are not ours to use):
 
   docs/img/fm1-panel.svg   the FM-1 front panel, with the firmware's real screen in it
-  docs/img/fm1-keys.svg    the key bed: what the black and white keys do in X0X
+  docs/img/fm1-keys.svg    the key bed: what the black and white keys do in Diacid
   docs/img/screen-*.png    screenshots from the simulator (2x, nearest neighbour)
 
   tools/gen_manual_figures.py [TOUR_DIR]      (default build/scenarios/tour: run the tour first)
@@ -42,7 +42,7 @@ def png_data_uri(path, scale=1):
 
 
 def knob(x, y, r, label, what=None):
-    """a knob: its name above, what it does in X0X below (the manual's map)"""
+    """a knob: its name above, what it does in Diacid below (the manual's map)"""
     return (f'<g><circle cx="{x}" cy="{y}" r="{r + 5}" fill="{TRAY}"/>'
             f'<circle cx="{x}" cy="{y}" r="{r}" fill="{KNOB}" stroke="#44474c" stroke-width="2"/>'
             f'<line x1="{x}" y1="{y - r + 5}" x2="{x}" y2="{y - r + 15}" stroke="{LABEL}" stroke-width="3" stroke-linecap="round"/>'
@@ -136,7 +136,7 @@ def keymap():
     W, H = 1000, 330
     parts = ["303A", "303B", "STAB", "SUB", "PAD"]          # black keys 1-5; with the others: the keyboard's
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" '
-         f'aria-label="The keys in X0X: black keys 1 to 5 are 303A, 303B, STAB, SUB and PAD, black key 6 is FREEZE on HOME, white keys 1 to 16 are steps">',
+         f'aria-label="The keys in Diacid: black keys 1 to 5 are 303A, 303B, STAB, SUB and PAD, black key 6 is FREEZE on HOME, white keys 1 to 16 are steps">',
          STYLE, f'<rect x="0" y="0" width="{W}" height="{H}" rx="28" fill="{BODY}"/>',
          keybed(20, 20, W - 40, white_label=lambda i: str(i + 1), black_label=lambda k: str(k + 1),
                 black_sub=lambda k: parts[k] if k < len(parts) else "FREEZE" if k == len(parts) else "", white_sub=lambda i: "step", h=250),

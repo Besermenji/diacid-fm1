@@ -1,14 +1,14 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-only
-     X0X's backup in the browser: tools/x0x_backup.py's backup and restore over Web MIDI (SysEx), on the protocol of
+     Diacid's backup in the browser: tools/x0x_backup.py's backup and restore over Web MIDI (SysEx), on the protocol of
      firmware/src/backup.c (after Polly's backup page). The part between the "backup protocol" markers is what
-     tests/host/backup_page_test.mjs runs against a simulated X0X and against a transcript of tools/x0x_backup.py. -->
+     tests/host/backup_page_test.mjs runs against a simulated Diacid and against a transcript of tools/x0x_backup.py. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Back up · X0X</title>
-<meta name="description" content="Save the project on an FM-1 running X0X to a file, and load it back later. It works in Chrome or Edge.">
+<title>Back up · Diacid</title>
+<meta name="description" content="Save the project on an FM-1 running Diacid to a file, and load it back later. It works in Chrome or Edge.">
 <style>
   :root { --bg: #fff; --fg: #000; --dim: #6b6b6b; --rule: #ddd; --accent: #a35a08; --bad: #d33; color-scheme: light; }
   @media (prefers-color-scheme: dark) {
@@ -48,26 +48,26 @@
 </head>
 <body>
 <main>
-  <a class="home" href="../">X0X</a>
+  <a class="home" href="../">Diacid</a>
   <h1>Back up your project</h1>
   <p>Save the project on your FM-1 to a file on this computer, and load it back later. Keep as many projects as you
     like this way, and keep your songs safe while you try other firmware.</p>
-  <p class="small">Connect the FM-1 by USB with X0X running, and use Chrome or Edge. There is nothing to install.</p>
+  <p class="small">Connect the FM-1 by USB with Diacid running, and use Chrome or Edge. There is nothing to install.</p>
 
-  <div id="statusBox"><p id="status" role="status">Plug in the FM-1 running X0X.</p><p id="alert" role="alert"></p></div>
+  <div id="statusBox"><p id="status" role="status">Plug in the FM-1 running Diacid.</p><p id="alert" role="alert"></p></div>
   <progress id="bar" max="100" value="0" hidden aria-label="Progress"></progress>
 
   <section aria-labelledby="bh">
     <h2 id="bh">Back up</h2>
     <p>This saves the project to an <b>.x0b</b> file: the sounds, all 32 patterns, the song, the knob motion, the tempo
-      and the settings. X0X can keep playing. If you have changes that aren't saved yet, stop X0X first so they go in
+      and the settings. Diacid can keep playing. If you have changes that aren't saved yet, stop Diacid first so they go in
       the file too.</p>
     <div class="bar"><button id="backup" type="button">Back up</button></div>
   </section>
 
   <section aria-labelledby="rh">
     <h2 id="rh">Restore</h2>
-    <p>This puts a backup back on X0X, and it <b>replaces the project</b> there. Stop X0X first. X0X checks the whole
+    <p>This puts a backup back on Diacid, and it <b>replaces the project</b> there. Stop Diacid first. Diacid checks the whole
       file before anything changes. Then its screen asks <b>RESTORE FROM USB?</b> Press <kbd>SEL</kbd> on the FM-1 to
       restore, or <kbd>HOME</kbd> to keep what you have.</p>
     <div class="bar">
@@ -78,17 +78,17 @@
   </section>
 
   <ul class="small">
-    <li>A cut cable or a damaged file changes nothing. Even a power cut while X0X writes leaves either the old project
+    <li>A cut cable or a damaged file changes nothing. Even a power cut while Diacid writes leaves either the old project
       or the new one, never a mix.</li>
     <li>A backup restores only into a firmware with the same data format. One made on 1.4 goes back into 1.4.x only,
       and one made on 1.5 or later goes into 1.5 and later. A backup made by X0X 1.3 or earlier doesn't restore.</li>
     <li>The browser asks once for permission to use MIDI with SysEx. Allow it, and close other apps that use the
       FM-1's MIDI first.</li>
-    <li>You can also back up from a terminal. Run <code>python3 tools/x0x_backup.py</code> in X0X's repository. It does
+    <li>You can also back up from a terminal. Run <code>python3 tools/x0x_backup.py</code> in Diacid's repository. It does
       the same, and makes the same files.</li>
   </ul>
-  <p class="small" style="margin-top:32px">X0X is GPL-3.0, built on Felucca by Hügelton Instruments.
-    <a href="https://github.com/charlesvestal/fm1-x0x">github.com/charlesvestal/fm1-x0x</a></p>
+  <p class="small" style="margin-top:32px">Diacid is GPL-3.0, based on X0X by Charles Vestal, modified by Besermenji, and built on Felucca by Hügelton Instruments.
+    <a href="https://github.com/Besermenji/diacid-fm1">github.com/Besermenji/diacid-fm1</a></p>
 </main>
 <script>
 "use strict";
@@ -111,8 +111,8 @@ const PB = (() => {
     1: "the file's size", 2: "the transfer (a piece of the file did not arrive)", 3: "the file's head",
     4: "a part's header", 5: "a part's check (a byte changed on the way)", 6: "the whole file's check",
     7: "erasing the FM-1's memory", 8: "writing the FM-1's memory", 9: "reading back what was written",
-    10: "X0X is playing", 11: "HOME was pressed on the FM-1",
-    12: "writing the last step (X0X finishes it when it's switched on again)",
+    10: "Diacid is playing", 11: "HOME was pressed on the FM-1",
+    12: "writing the last step (Diacid finishes it when it's switched on again)",
   };
 
   function fail(code, msg) { const e = new Error(msg); e.code = code; return e; }
@@ -190,13 +190,13 @@ const PB = (() => {
   // a backup file checked whole -> {flags, objs: [{obj, data}]}; throws (code "file") with what is wrong in plain words
   function parse(image) {
     const bad = (m) => fail("file", m);
-    if (image.length >= 4 && [0x50, 0x4C, 0x59, 0x42].every((b, i) => image[i] === b)) throw bad("This is a Polly backup, not an X0X one.");
-    if (image.length < HEAD + NOBJ * REC + 4) throw bad("This file is too short to be an X0X backup.");
-    if (MAGIC.some((b, i) => image[i] !== b)) throw bad("This file is not an X0X backup.");
+    if (image.length >= 4 && [0x50, 0x4C, 0x59, 0x42].every((b, i) => image[i] === b)) throw bad("This is a Polly backup, not a Diacid one.");
+    if (image.length < HEAD + NOBJ * REC + 4) throw bad("This file is too short to be a Diacid backup.");
+    if (MAGIC.some((b, i) => image[i] !== b)) throw bad("This file is not a Diacid backup.");
     const ver = u16(image, 4), n = u16(image, 6), flags = u32(image, 8);
     if (ver !== VERSION || n !== NOBJ) {
-      throw bad(`This is a backup from another version of X0X (version ${ver}). This X0X can't restore it.` +
-                (ver > VERSION ? " Update X0X first." : ""));
+      throw bad(`This is a backup from another version of Diacid (version ${ver}). This Diacid can't restore it.` +
+                (ver > VERSION ? " Update Diacid first." : ""));
     }
     if (u32(image, 12) !== crc32(image, 0, 12)) throw bad("This backup is damaged (its head).");
     const objs = []; let pos = HEAD;
@@ -256,8 +256,8 @@ const PB = (() => {
     const why = unusable(objs);
     if (why) return why;
     const f = dataFormats(objs);
-    if (!f.length) return `No sounds or patterns in it. It restores into X0X ${vtext(DATA_FORMATS[0][0])} and later.`;
-    return `Data format ${f[0]}: it restores into X0X ${releases(f[0])}.`;
+    if (!f.length) return `No sounds or patterns in it. It restores into Diacid ${vtext(DATA_FORMATS[0][0])} and later.`;
+    return `Data format ${f[0]}: it restores into Diacid ${releases(f[0])}.`;
   }
   // why this backup doesn't go into the FM-1 that says it is id, or null
   function whyNot(objs, id) {
@@ -267,7 +267,7 @@ const PB = (() => {
     if (why) return why;
     const f = dataFormats(objs);
     if (f.length && f[0] !== formatOf(v)) {
-      return `The backup is in data format ${f[0]} (it restores into X0X ${releases(f[0])}), but the FM-1 runs ` +
+      return `The backup is in data format ${f[0]} (it restores into Diacid ${releases(f[0])}), but the FM-1 runs ` +
              `${vtext(v)}, data format ${formatOf(v)}.`;
     }
     return null;
@@ -300,11 +300,12 @@ const PB = (() => {
     return null;
   }
 
-  // the first MIDI port pair that answers as an FM-1 (ports named X0X first); a Link from makeLink(input, output)
+  // the first MIDI port pair that answers as an FM-1 (ports named Diacid first, then X0X's: the name of the earlier builds); a Link from makeLink(input, output)
   async function find(access, makeLink) {
     const ins = [...access.inputs.values()].filter((p) => p.state !== "disconnected" &&
-      /x0x|fm-1|felucca|composite|sinco|usb-midi/i.test(p.name || ""));             // never probe other gear
-    ins.sort((a, b) => /x0x/i.test(b.name) - /x0x/i.test(a.name));
+      /diacid|x0x|fm-1|felucca|composite|sinco|usb-midi/i.test(p.name || ""));             // never probe other gear
+    const rank = (p) => (/diacid/i.test(p.name) ? 2 : /x0x/i.test(p.name) ? 1 : 0);
+    ins.sort((a, b) => rank(b) - rank(a));
     const outs = [...access.outputs.values()];
     const base = (s) => (s || "").replace(/\s+\d+$/, "");
     let other = null;
@@ -321,9 +322,9 @@ const PB = (() => {
       link.close();
     }
     if (other && other.startsWith(STOCK)) throw fail("model", `The FM-1 runs X0X's own release (${other}). This page is for our build: use X0X's own backup page for it.`);
-    if (other && versionOf(other)) throw fail("model", `The FM-1 runs X0X ${vtext(versionOf(other))}, whose backups are another format. This page needs ${vtext(DATA_FORMATS[0][0])} or later.`);
-    if (other) throw fail("model", `The FM-1 runs other firmware (${other}), not X0X. Install X0X first.`);
-    throw fail("notfound", "X0X not found. Plug the FM-1 in with a USB data cable, close other apps that use its MIDI, and try again.");
+    if (other && versionOf(other)) throw fail("model", `The FM-1 runs Diacid ${vtext(versionOf(other))}, whose backups are another format. This page needs ${vtext(DATA_FORMATS[0][0])} or later.`);
+    if (other) throw fail("model", `The FM-1 runs other firmware (${other}), not Diacid. Install Diacid first.`);
+    throw fail("notfound", "Diacid not found. Plug the FM-1 in with a USB data cable, close other apps that use its MIDI, and try again.");
   }
 
   // the device's backup frames until its end frame -> {image, flags} (checked)
@@ -336,8 +337,8 @@ const PB = (() => {
       if (!pkt) {
         if (link.lost) throw fail("lost", "The FM-1 was disconnected. Plug it in and press Back up again.");
         if (Date.now() - last > (first ? DELAY.first : DELAY.idle)) {
-          throw fail("stopped", first ? "X0X didn't answer. If it's an older X0X without backup, update it on the Install page."
-                                      : "X0X stopped sending. Press Back up again.");
+          throw fail("stopped", first ? "Diacid didn't answer. If it's an older Diacid without backup, update it on the Install page."
+                                      : "Diacid stopped sending. Press Back up again.");
         }
         continue;
       }
@@ -351,7 +352,7 @@ const PB = (() => {
         onProgress(got.length);
       } else if (f.cmd === BU_END && f.body.length >= 10) {
         const n = u32(f.body, 0), crc = u32(f.body, 4), status = f.body[8], flags = f.body[9];
-        if (status) throw fail("flash", `X0X could not read its memory (status ${status}). Try again.`);
+        if (status) throw fail("flash", `Diacid could not read its memory (status ${status}). Try again.`);
         const image = Uint8Array.from(got);
         if (n !== image.length || crc !== crc32(image)) throw fail("lost", "The backup arrived damaged. Press Back up again.");
         try { parse(image); } catch (e) { throw fail("lost", `The backup arrived damaged (${e.message}). Press Back up again.`); }
@@ -360,7 +361,7 @@ const PB = (() => {
     }
   }
 
-  // send a checked backup image to the FM-1 find() gave: answer X0X's reads until it reports -> 0 restored, else its
+  // send a checked backup image to the FM-1 find() gave: answer Diacid's reads until it reports -> 0 restored, else its
   // code (PLAYING, DECLINED, ...)
   async function restore(dev, image, onEvent = () => {}) {
     const { link, id } = dev;
@@ -372,10 +373,10 @@ const PB = (() => {
     for (;;) {
       const pkt = await link.read(DELAY.poll);
       if (!pkt) {
-        if (link.lost) throw fail("lost", "The FM-1 was disconnected. Nothing changed, unless X0X said RESTORED FROM USB.");
+        if (link.lost) throw fail("lost", "The FM-1 was disconnected. Nothing changed, unless Diacid said RESTORED FROM USB.");
         if (Date.now() - last > idle) {
-          throw fail("stopped", asked ? "X0X stopped asking for the file. Nothing changed."
-                                      : "X0X didn't answer. If it's an older X0X without restore, update it on the Install page.");
+          throw fail("stopped", asked ? "Diacid stopped asking for the file. Nothing changed."
+                                      : "Diacid didn't answer. If it's an older Diacid without restore, update it on the Install page.");
         }
         continue;
       }
@@ -388,7 +389,7 @@ const PB = (() => {
         if (r.addr === ASK_ADDR) { idle = DELAY.ask; onEvent("ask"); continue; }
         return r.addr === OK_ADDR ? 0 : (r.addr & 0xFFFF) || 99;
       }
-      if (r.len > MAXDATA || r.addr >= image.length) throw fail("badreq", `X0X asked for a part outside the file (${r.addr.toString(16)}+${r.len}). Nothing changed.`);
+      if (r.len > MAXDATA || r.addr >= image.length) throw fail("badreq", `Diacid asked for a part outside the file (${r.addr.toString(16)}+${r.len}). Nothing changed.`);
       const data = Array.from(image.subarray(r.addr, r.addr + r.len));
       while (data.length < r.len) data.push(0);
       if (!link.send(response(r.addr, data, r.fl))) throw fail("lost", "The FM-1 was disconnected. Nothing changed.");
@@ -460,7 +461,7 @@ async function connect() {
     try { access = await navigator.requestMIDIAccess({ sysex: true }); }
     catch (_) { throw Object.assign(new Error("MIDI with SysEx was not allowed. Allow MIDI in the site settings (the address bar), then try again."), { code: "denied" }); }
   }
-  say("Looking for X0X&hellip;");
+  say("Looking for Diacid&hellip;");
   return PB.find(access, (i, o) => new Link(i, o));
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -471,11 +472,11 @@ $("backup").addEventListener("click", async () => {
   let dev = null;
   try {
     dev = await connect();
-    say("Receiving the backup from X0X&hellip;");
+    say("Receiving the backup from Diacid&hellip;");
     progress(0);
     const { image, flags } = await PB.backup(dev.link, (n) => { sayPct("recv", `Receiving the backup: ${n.toLocaleString("en")} bytes`, 0); bar.removeAttribute("value"); });
     const d = new Date(), pad = (v) => String(v).padStart(2, "0");
-    const name = `x0x-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.x0b`;
+    const name = `diacid-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.x0b`;
     const url = URL.createObjectURL(new Blob([image], { type: "application/octet-stream" }));
     const a = document.createElement("a");
     a.href = url; a.download = name;
@@ -485,7 +486,7 @@ $("backup").addEventListener("click", async () => {
     const { objs } = PB.parse(image);
     const stale = PB.versionOf(dev.id) && PB.whyNot(objs, dev.id);   // after an update nothing has been saved since
     say(`Done. <b>${esc(name)}</b> is in your downloads. It holds ${esc(PB.summary(objs))}. ${esc(PB.describe(objs))}` +
-        (flags & 1 ? "<br>X0X was playing, so changes it hadn't saved yet aren't in it. To include them, stop X0X and back up again." : "") +
+        (flags & 1 ? "<br>Diacid was playing, so changes it hadn't saved yet aren't in it. To include them, stop Diacid and back up again." : "") +
         (stale ? `<br>But this FM-1 can't take it back. ${esc(stale)} Press <kbd>SAVE</kbd> on the FM-1, then back up again.` : ""),
         stale ? "err" : "");
   } catch (e) {
@@ -506,12 +507,12 @@ $("file").addEventListener("change", async (e) => {
     try {
       const image = new Uint8Array(await f.arrayBuffer());
       const { flags, objs } = PB.parse(image);
-      info.innerHTML = `<b>${esc(f.name)}</b>: ${esc(PB.summary(objs))}${flags & 1 ? ", taken while X0X was playing" : ""}. ${esc(PB.describe(objs))}`;
+      info.innerHTML = `<b>${esc(f.name)}</b>: ${esc(PB.summary(objs))}${flags & 1 ? ", taken while Diacid was playing" : ""}. ${esc(PB.describe(objs))}`;
       info.hidden = false;
       if (PB.unusable(objs)) say(`${esc(f.name)}: ${esc(PB.unusable(objs))}`, "err");
       else {
         picked = { image, name: f.name };
-        say("Ready to restore. Stop X0X first, then press Restore.");
+        say("Ready to restore. Stop Diacid first, then press Restore.");
       }
     } catch (err) {
       say(`${esc(f.name)}: ${esc(err.message)}`, "err");
@@ -522,23 +523,23 @@ $("file").addEventListener("change", async (e) => {
 
 $("restore").addEventListener("click", async () => {
   if (busy || !picked) return;
-  if (!confirm(`Replace the project on X0X with ${picked.name}?\n\nX0X asks too, on its screen.`)) return;
+  if (!confirm(`Replace the project on Diacid with ${picked.name}?\n\nDiacid asks too, on its screen.`)) return;
   setBusy(true);
   let dev = null;
   try {
     dev = await connect();
-    say("Sending the backup to X0X&hellip;");
+    say("Sending the backup to Diacid&hellip;");
     progress(0);
     const code = await PB.restore(dev, picked.image, (what, pct) => {
       if (what === "progress") { sayPct("send", `Sending the backup: ${Math.floor(pct)} percent`, pct); progress(pct); }
       if (what === "ask") {
         progress(100);
-        say("Sent and checked. X0X now asks <b>RESTORE FROM USB?</b> on the FM-1. Press <kbd>SEL</kbd> to restore, or <kbd>HOME</kbd> to keep what you have.", "ask");
+        say("Sent and checked. Diacid now asks <b>RESTORE FROM USB?</b> on the FM-1. Press <kbd>SEL</kbd> to restore, or <kbd>HOME</kbd> to keep what you have.", "ask");
       }
     });
     progress(null);
-    if (code === 0) say("Done. X0X restored the backup and loaded the project.");
-    else if (code === PB.PLAYING) say("<b>STOP FIRST.</b> X0X is playing. Press <kbd>PLAY</kbd> on the FM-1 to stop it, then press Restore again. Nothing changed.", "err");
+    if (code === 0) say("Done. Diacid restored the backup and loaded the project.");
+    else if (code === PB.PLAYING) say("<b>STOP FIRST.</b> Diacid is playing. Press <kbd>PLAY</kbd> on the FM-1 to stop it, then press Restore again. Nothing changed.", "err");
     else if (code === PB.DECLINED) say("Not restored. Someone pressed <kbd>HOME</kbd> on the FM-1, or nobody answered within a minute. Nothing changed.", "err");
     else say(`Not restored. There was a problem with ${esc(PB.ERRORS[code] || "code " + code)}.` + (code === 12 ? "" : " Nothing changed. Try again."), "err");
   } catch (e) {

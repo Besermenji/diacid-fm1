@@ -6,12 +6,12 @@ Nothing touches USB.
 
 The device is the directory $X0X_FAKE_FM1: device.json ({"present", "identity", "playing", "unsaved", "answer", "loader",
 "flash"}) and image.x0b (the project it holds; a restore writes it). "loader": it is in the update loader (an update cut
-off: it answers as ota-IDENTITY on the port "Felucca Update"). "flash": "cut": the cable goes in the middle of the write;
+off: it answers as ota-IDENTITY on the port "Diacid FM-1 Update"). "flash": "cut": the cable goes in the middle of the write;
 "flash": "noloader": after the check the update loader never appears (the port goes: the installer's exit 5).
 fm1_install.py PACKAGE flashes it: the check, the loader, the write, and the package's identity, which device.json then
 holds (the project in image.x0b is not touched). Every call is added to calls.log as one line: the tool and its command.
 fm1_play's output port is a list: each message it sends is added to sent.log as "seconds-on-the-clock status data..."
-(hex), and "closed" when the port is closed. The port's name is "X0X FM-1" (device.json "present": false: "IAC Driver
+(hex), and "closed" when the port is closed. The port's name is "Diacid FM-1" (device.json "present": false: "IAC Driver
 Bus 1" only)."""
 import json
 import os
@@ -47,7 +47,7 @@ class Flasher(FakeX0X):
             self.product, self.logical = I.product_of(raw), I.logical_image(raw)
 
     def input_names(self):
-        return [] if self.gone else ["Felucca Update" if self.identity.startswith("ota-") else "X0X FM-1"]
+        return [] if self.gone else ["Diacid FM-1 Update" if self.identity.startswith("ota-") else "Diacid FM-1"]
 
     output_names = input_names
 
@@ -110,7 +110,7 @@ class FakeOut:
     """fm1_play's backend: the output ports of a Mac with an FM-1 (or without), the messages sent kept in sent.log"""
 
     def __init__(self, d, present):
-        self.log, self.names = d / "sent.log", ["X0X FM-1"] if present else ["IAC Driver Bus 1"]
+        self.log, self.names = d / "sent.log", ["Diacid FM-1"] if present else ["IAC Driver Bus 1"]
 
     def output_names(self):
         return self.names

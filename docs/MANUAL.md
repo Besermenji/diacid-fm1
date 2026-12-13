@@ -1,10 +1,10 @@
-# X0X
+# Diacid
 
-X0X turns your M-VAVE FM-1 into two 303s, a chord STAB, a SUB bass and a PAD, in stereo, made to
+Diacid turns your M-VAVE FM-1 into two 303s, a chord STAB, a SUB bass and a PAD, in stereo, made to
 play beside a drum machine. Each part can play its own pattern. You can arrange patterns into a song,
 record your knob moves, and give single steps a sound and a chance of their own.
 
-![A drawing of the FM-1 running X0X. On the left the knobs MASTER (volume), SELECT (page), PRESETS (pattern) and ALGORITHM (part), with OCT- and OCT+ below them (16 steps back and forward); the screen in the middle; on the right KNOB1 to KNOB4 (the page's four values) above two rows of buttons: FX (effects), SEL (list all), ENV (hold: accent), LFO (mixer), EDIT (sound), GLO (settings), then HOME (pattern, song), SAVE (save; hold: copy), ARP (TB-3PO), SEQ (steps), PLAY/STOP and REC (record). Below, the black keys (the first five are the five parts: mutes and mixer) and the white keys (steps; on HOME, patterns). Section 3 lists each control.](img/fm1-panel.svg "The FM-1 (a drawing), running X0X, each control labeled")
+![A drawing of the FM-1 running Diacid. On the left the knobs MASTER (volume), SELECT (page), PRESETS (pattern) and ALGORITHM (part), with OCT- and OCT+ below them (16 steps back and forward); the screen in the middle; on the right KNOB1 to KNOB4 (the page's four values) above two rows of buttons: FX (effects), SEL (list all), ENV (hold: accent), LFO (mixer), EDIT (sound), GLO (settings), then HOME (pattern, song), SAVE (save; hold: copy), ARP (TB-3PO), SEQ (steps), PLAY/STOP and REC (record). Below, the black keys (the first five are the five parts: mutes and mixer) and the white keys (steps; on HOME, patterns). Section 3 lists each control.](img/fm1-panel.svg "The FM-1 (a drawing), running Diacid, each control labeled")
 
 ---
 
@@ -32,15 +32,15 @@ record your knob moves, and give single steps a sound and a chance of their own.
 
 ## 1. Install
 
-This is a modified build of X0X, so install it from its own package. Get the source from GitHub
-and build it (see BUILDING.md), or use a package you've built before. Install Python 3 and run
+Diacid is based on X0X by Charles Vestal and modified by Besermenji, so install it from its own package.
+Get the source from GitHub and build it (see BUILDING.md), or use a package you've built before. Install Python 3 and run
 `pip3 install mido python-rtmidi`. Connect your FM-1 with a USB data cable and run:
 
 ```
-python3 tools/fm1_install.py build/x0x.fwsc
+python3 tools/fm1_install.py build/diacid.fwsc
 ```
 
-Don't unplug the FM-1 while it's writing. When it finishes, it restarts into X0X.
+Don't unplug the FM-1 while it's writing. When it finishes, it restarts into Diacid.
 
 An update keeps your project, the patterns, sounds, song and settings, unless the new version
 changes how they're saved. If only the sounds or patterns can't be loaded, they start from the
@@ -61,7 +61,7 @@ M-UPGRADE.
 
 ## 2. Getting started
 
-This five-minute tour takes you from switching on to saving your first lines. When X0X starts, the
+This five-minute tour takes you from switching on to saving your first lines. When Diacid starts, the
 screen shows 303A and both lines are empty.
 
 1. **Write a line.** Press ARP, then OCT+. Each press writes a new line. Keep going until you like
@@ -75,7 +75,7 @@ screen shows 303A and both lines are empty.
 6. **Record a filter sweep.** Turn ALGORITHM back to 303A and press EDIT. Press REC, slowly turn
    KNOB 1 for a bar or two, then press REC again. Now the sweep plays every time the pattern comes
    round.
-7. **Save.** Press PLAY to stop, then press SAVE. Everything is kept when you switch off. X0X also
+7. **Save.** Press PLAY to stop, then press SAVE. Everything is kept when you switch off. Diacid also
    saves by itself a few seconds after you stop (see section 13).
 
 Next, section 7 shows you how to make more patterns and switch between them, and section 10 how to
@@ -134,7 +134,7 @@ its pages, grouped, and then
 such as a 303's TUNE and VOLUME or the compressor's details.
 
 In a list, turn SELECT to move and ALGORITHM to change the highlighted value. Press SEL to run a
-row that has a return arrow, which is an action. HOME goes back. X0X always asks before it does
+row that has a return arrow, which is an action. HOME goes back. Diacid always asks before it does
 anything that would lose notes: press SEL for yes and HOME for no.
 
 ![The MIX screen as a list: LEVEL -5.2 dB (highlighted), PAN C, REV 9%, DLY 62%, DRIVE 41, COMP 78%. At the bottom: SELECT: MOVE, ALGO: CHANGE, HOME: BACK.](img/screen-list.png "A list")
@@ -180,7 +180,7 @@ The **top line** shows, from left to right:
   on the sound, the screen comes next: SEQ, TB-3PO, or KEYS while the keyboard is on.
 - The pattern playing, such as P3. P3 >5 means pattern 5 is coming up next. On a part longer than
   16 steps, the steps the white keys show come after it (33-48).
-- The tempo. It turns amber when X0X follows an external MIDI clock.
+- The tempo. It turns amber when Diacid follows an external MIDI clock.
 - A play symbol while it plays, and a red dot while you record. A small gray dot means you have
   unsaved changes.
 
@@ -302,7 +302,7 @@ puts it back to the value it has in the start you chose.
 pitch of the other, the carrier, so fast that you hear it as tone color, and it can feed back into
 itself. It plays chords by the same rules as the chord voice: a tie holds, and a slide glides every
 note without starting again. There's no filter and no drive. INDEX and IENV make it brighter or
-duller instead. An accent is louder (about 2.6 dB) and brighter (more IENV). On high notes, X0X
+duller instead. An accent is louder (about 2.6 dB) and brighter (more IENV). On high notes, Diacid
 holds INDEX and FDBK back so that they stay clean. On FM, EDIT has four pages:
 
 - **TONE** has MOD (the modulator's pitch, as a ratio to the note: whole numbers sound harmonic,
@@ -404,7 +404,7 @@ carry on.
 
 **Copy and paste.** Hold SAVE, and the top line says P1 COPIED. Press a white key to paste onto
 that pattern (P1 PASTED TO P2). This pastes every part and the bar, as they're playing now. If the
-pattern you paste onto has notes, X0X asks first. While you hold SAVE, OCT- and OCT+ switch
+pattern you paste onto has notes, Diacid asks first. While you hold SAVE, OCT- and OCT+ switch
 between patterns 1–16 and 17–32.
 
 **Clearing.** Hold SAVE and press REC to clear the selected part in its pattern. To clear them all,
@@ -426,7 +426,7 @@ seconds and it starts over. While it plays, from the third tap on, each tap also
 your tap: every part jumps to the nearest quarter note and plays on from there. A tap a little
 late goes back to the beat just passed, and a tap a little early skips ahead to the coming one.
 Just before the bar line, the bar ends on your tap, which brings in the next pattern or the song's
-next bar. The TEMPO readout shows the result. While X0X follows an external MIDI clock, the clock
+next bar. The TEMPO readout shows the result. While Diacid follows an external MIDI clock, the clock
 sets the tempo and tapping does nothing.
 
 ---
@@ -452,7 +452,7 @@ All three give steps values of their own, and all three are saved with the patte
 
 ![The 303A screen playing a recorded cutoff sweep: a dot beside CUTOFF marks its motion, and it reads 19; RESO 100, ENVMOD 85, DECAY 64.](img/screen-motion.png "A recorded cutoff sweep playing")
 
-Turn on REC, press PLAY and turn any sound knob. X0X records the knob on the steps where you moved
+Turn on REC, press PLAY and turn any sound knob. Diacid records the knob on the steps where you moved
 it and fills in short pauses, so a slow sweep has no gaps. On playback, it glides from step to
 step.
 
@@ -618,9 +618,9 @@ Press GLO for these settings, in six sections (MIDI, PC MAP, AUDIO, KEYS AND SCR
 | CLOCK OUT | Sends MIDI clock and start/stop messages. |
 | NOTES OUT | Sends the patterns out as MIDI notes. |
 | 303A, 303B, STAB, SUB, PAD MIDI CH | Sets each part's MIDI channel, for notes and CCs in and out. Choose 1–16, or OFF to ignore incoming notes and CCs for that part (and send none). |
-| CC OUT | At OFF (the default), X0X sends no CCs. At KNOBS, the knobs you turn go out as CCs. At ALL, what knob motion and p-locks play goes out too. For details, see section 14. |
+| CC OUT | At OFF (the default), Diacid sends no CCs. At KNOBS, the knobs you turn go out as CCs. At ALL, what knob motion and p-locks play goes out too. For details, see section 14. |
 | MIX MIDI CH | Sets the channel for the mixer's levels, the effects and the master: 1 (the default) to 16, or OFF. |
-| PC IN CH | Sets the channel X0X takes Program Changes on, 1–16, to follow another box's pattern changes through the PC MAP. At OFF (the default), it ignores them. See section 14. |
+| PC IN CH | Sets the channel Diacid takes Program Changes on, 1–16, to follow another box's pattern changes through the PC MAP. At OFF (the default), it ignores them. See section 14. |
 | PC MAP: PC, PATTERN | Says which pattern each Program Change (PC 0–127) plays, or "-" for none (the default). PC shows the last one that came in on PC IN CH; turn ALGORITHM on PATTERN to choose its pattern. The map is saved with the project. |
 | OUTPUT | NORMAL, or LOUD, which gives 6 dB more at the headphones and line out (and USB audio), for headphones that need it. The master's LIMIT (on by default) keeps it from clipping. |
 | USB AUDIO | At FOLLOWS KNOB (the default), USB audio is as loud as the FM-1, MASTER knob and all. At FULL, USB audio stays at full level whatever the knob says, so you can record over the cable with the speaker turned down. |
@@ -632,8 +632,8 @@ Press GLO for these settings, in six sections (MIDI, PC MAP, AUDIO, KEYS AND SCR
 | CLEAR PATTERN | Clears every part of the current pattern, with the bar's swing and knob motion. |
 | FACTORY RESET | Goes back to the factory sounds and empty patterns, with no song, no knob motion and an empty PC MAP. PC IN CH and the MIDI channels stay as they are. Your saved project is kept until you save over it. |
 | PERFORMANCE | Opens the performance page (below). |
-| 2ND CORE | At ON (the default), X0X uses both of the FM-1's processor cores. At OFF, it uses one. The change takes effect the next time you switch on. X0X sets it to OFF by itself if it crashes with two cores (see the performance page, below). |
-| ABOUT X0X | Shows the version, how full the memory for patterns is (MEM), and the audio load. |
+| 2ND CORE | At ON (the default), Diacid uses both of the FM-1's processor cores. At OFF, it uses one. The change takes effect the next time you switch on. Diacid sets it to OFF by itself if it crashes with two cores (see the performance page, below). |
+| ABOUT Diacid | Shows the version, how full the memory for patterns is (MEM), and the audio load. |
 | BATTERY | Shows the battery's charge: FULL, 2/3, 1/3 or EMPTY, or USB POWER while a computer powers the FM-1. You can't change it. |
 
 ### Saving
@@ -643,20 +643,20 @@ settings. A small gray dot at the top right of the screen means you have unsaved
 Anything unsaved is lost when you switch off.
 
 With **AUTOSAVE** on (the default), you'll rarely need SAVE. Whenever the pattern is stopped and
-nothing has been touched for four seconds, X0X saves and says AUTOSAVED.
+nothing has been touched for four seconds, Diacid saves and says AUTOSAVED.
 
-If the saved settings are ever damaged, X0X starts them from their defaults and keeps your sounds
+If the saved settings are ever damaged, Diacid starts them from their defaults and keeps your sounds
 and patterns.
 
-> **X0X never saves while playing.** Saving pauses the sound for a moment, because the FM-1 plays
+> **Diacid never saves while playing.** Saving pauses the sound for a moment, because the FM-1 plays
 > from the same memory it saves to. So if you press SAVE while it plays, it says SAVES WHEN
 > STOPPED and saves when you stop.
 
 <details><summary>How much fits</summary>
 
-X0X packs the patterns, the song and the knob motion to fit them in the FM-1's memory. Empty
+Diacid packs the patterns, the song and the knob motion to fit them in the FM-1's memory. Empty
 steps take almost no room, so a typical project uses a small part of it. To see how much, go to
-GLO > ABOUT X0X and read MEM. If a project ever grows too big to fit, X0X says MEMORY FULL: NOT
+GLO > ABOUT Diacid and read MEM. If a project ever grows too big to fit, Diacid says MEMORY FULL: NOT
 SAVED and keeps what was saved before. Clear patterns you don't need to make room.
 
 </details>
@@ -666,48 +666,48 @@ SAVED and keeps what was saved before. Clear patterns you don't need to make roo
 GLO > PERFORMANCE shows how hard the FM-1 is working, updated every second. You'll see the audio
 load and its peak, any dropouts, and how much of the processor each part is using.
 
-For a proper measurement, press SEL and choose RUN PERF TEST. X0X plays four runs of its own for
+For a proper measurement, press SEL and choose RUN PERF TEST. Diacid plays four runs of its own for
 about 20 seconds: ONE 303, BOTH 303S, then 303S+SYN, all five parts as busy as they get, and
 303S+FM, the same pattern with the STAB and the PAD on FM (four-note chords held, with feedback,
-the PAD drifting). Each run settles for a second and is measured for three. Then X0X puts your
+the PAD drifting). Each run settles for a second and is measured for three. Then Diacid puts your
 project back exactly as it was and shows the results until you leave the page; when you come
 back, it shows the live readings again. Press HOME or PLAY to
 stop the test early. The test lets go of FREEZE first. To see what FREEZE costs, hold it with your
 own patterns playing and watch the performance page.
 
-X0X uses both of the FM-1's processor cores. 303B, the STAB, SUB and PAD play on the second core, so
+Diacid uses both of the FM-1's processor cores. 303B, the STAB, SUB and PAD play on the second core, so
 the 303B+SYN share on the performance page is the time the first core waits for them. CORE 2 is the
 second core's own work, with its busiest moment in brackets. The test's results show each core in
 its own column, 1ST CORE and 2ND CORE. On one FM-1, with one or both 303s playing, the first core
 was about 30% busy.
 
 The top right of the performance page says 2 CORES. On some FM-1s the second core reads its work
-wrongly. X0X notices the first time and carries on with one core, and the page says 1 CORE: BAD
+wrongly. Diacid notices the first time and carries on with one core, and the page says 1 CORE: BAD
 READS in red. Everything still works, but the busiest patterns may drop out.
 
-If X0X crashes while both cores are running, it restarts with one core and sets GLO > 2ND CORE to
+If Diacid crashes while both cores are running, it restarts with one core and sets GLO > 2ND CORE to
 OFF, so it doesn't crash again. The page then says 1 CORE (GLO). To try two cores again, set
-2ND CORE to ON and switch the FM-1 off and on. After a crash while starting, X0X also starts on
+2ND CORE to ON and switch the FM-1 off and on. After a crash while starting, Diacid also starts on
 one core, once.
 
-Near the bottom, IRQ STACK and C1 STACK show how deep two of X0X's stacks have gone, out of what
+Near the bottom, IRQ STACK and C1 STACK show how deep two of Diacid's stacks have gone, out of what
 they may use. C1 STACK is the second core's, and it shows only while that core runs. Either turns
 red above three quarters.
 
-Under the cores, the page shows the voltages X0X runs the processor's two supplies at: 1.38 /
+Under the cores, the page shows the voltages Diacid runs the processor's two supplies at: 1.38 /
 1.60V, the same as M-VAVE's own firmware. The FM-1's boot loader starts them lower, at 1.26 /
 1.40V. At those voltages, some FM-1s misread their memory when both cores are busy.
 
-When the FM-1 gets close to its limit, X0X lightens the load by itself instead of dropping out. The
+When the FM-1 gets close to its limit, Diacid lightens the load by itself instead of dropping out. The
 303s stop oversampling, so bright, resonant notes get a touch grittier (the STAB, SUB and PAD never
 oversample, so they sound the same). While this is happening, GUARD lights up in amber next to the audio load,
 and it switches off again after three quiet seconds. The performance page counts how often it has
 kicked in (GUARD 3x).
 
-If X0X drops out on one of your patterns, a photo of the test results and of the pattern is the
+If Diacid drops out on one of your patterns, a photo of the test results and of the pattern is the
 most useful thing you can send.
 
-If X0X crashes, it shows a red screen for a few seconds and starts again. Until you switch the
+If Diacid crashes, it shows a red screen for a few seconds and starts again. Until you switch the
 FM-1 off, the performance page keeps that crash's numbers in red at the bottom (CRASH PC … RA …,
 EMU … DBG …). A photo of them is the most useful thing to send with a crash report.
 
@@ -718,9 +718,9 @@ with them on, switch it off and on again.
 
 ### Back up your project
 
-X0X keeps one project. To keep more, or to keep yours while you try other firmware, save it to a
+Diacid keeps one project. To keep more, or to keep yours while you try other firmware, save it to a
 file on your computer and load it back later. With the FM-1 connected by USB, and Python with
-`mido` and `python-rtmidi` (section 1), run this in X0X's folder:
+`mido` and `python-rtmidi` (section 1), run this in Diacid's folder:
 
 ```
 python3 tools/x0x_backup.py backup my-song.x0b
@@ -728,12 +728,12 @@ python3 tools/x0x_backup.py restore my-song.x0b
 ```
 
 A backup is an .x0b file with the sounds, all 32 patterns, the song, the knob motion, the tempo and
-the settings. X0X can keep playing while it's backed up, but changes it hasn't saved yet only go in
+the settings. Diacid can keep playing while it's backed up, but changes it hasn't saved yet only go in
 the file when it's stopped.
 
-To restore, stop X0X and run `restore`. The tool asks first. X0X checks the whole file before
+To restore, stop Diacid and run `restore`. The tool asks first. Diacid checks the whole file before
 anything changes, then its screen asks RESTORE FROM USB? Press SEL to restore, or HOME to keep what
-you have. The backup replaces the project on the FM-1, and X0X loads it at once.
+you have. The backup replaces the project on the FM-1, and Diacid loads it at once.
 
 **Which backups go back.** The sounds and patterns are saved in a data format, and a backup
 restores only into a firmware with the same one. The tool refuses any other before it sends
@@ -755,9 +755,9 @@ The backup page on X0X's own website is for X0X's releases and refuses this buil
 
 ## 14. MIDI and USB audio
 
-When you connect it over USB, the FM-1 shows up as a MIDI device called "X0X VB RIG FM-1".
+When you connect it over USB, the FM-1 shows up as a MIDI device called "Diacid FM-1".
 
-X0X takes MIDI from USB and from the FM-1's TRS MIDI IN jack, and treats both the same way. Each
+Diacid takes MIDI from USB and from the FM-1's TRS MIDI IN jack, and treats both the same way. Each
 part listens on its own channel. These are the defaults:
 
 | Input | What it plays |
@@ -767,36 +767,36 @@ part listens on its own channel. These are the defaults:
 | Channel 4 | The STAB. A note is the chord's root. Overlapping notes slide, and a velocity of 100 or more plays an accent. |
 | Channel 5 | The SUB. Overlapping notes slide, and a velocity of 100 or more plays an accent. |
 | Channel 6 | The PAD, in the same way as the STAB. |
-| Clock | X0X follows an incoming MIDI clock automatically, and goes back to its own tempo half a second after the clock stops. Start, Stop and Continue start and stop the patterns. |
+| Clock | Diacid follows an incoming MIDI clock automatically, and goes back to its own tempo half a second after the clock stops. Start, Stop and Continue start and stop the patterns. |
 
 Use GLO to set each part's channel (303A MIDI CH to PAD MIDI CH), or OFF to ignore its notes. That's
-useful when another box sends you its clock with notes on the same channels. X0X can also send
+useful when another box sends you its clock with notes on the same channels. Diacid can also send
 MIDI. It sends clock and start/stop when CLOCK OUT is on, and the patterns as notes on each part's
 channel when NOTES OUT is on.
 
-While X0X follows an external clock, the tempo on the top line is averaged over about a second,
+While Diacid follows an external clock, the tempo on the top line is averaged over about a second,
 so it doesn't flicker with every clock.
 
 ### Program Change
 
-X0X can follow another box's pattern changes, for example a drum machine that sends a Program
+Diacid can follow another box's pattern changes, for example a drum machine that sends a Program
 Change each time its pattern changes. Set GLO > PC IN CH to that box's channel. In GLO > PC MAP,
-each Program Change can play one of X0X's patterns:
+each Program Change can play one of Diacid's patterns:
 
 1. Choose a pattern on the other box. Its Program Change shows as PC in the PC MAP.
-2. Turn SELECT to PATTERN and turn ALGORITHM to choose the pattern X0X plays for it.
+2. Turn SELECT to PATTERN and turn ALGORITHM to choose the pattern Diacid plays for it.
 
 Now a mapped Program Change works like turning PRESETS on HOME: every part and the bar change to
 that pattern when the current bar ends, or at once when it's stopped, and a chain ends. HOME shows the
 coming pattern. A Program Change that the map leaves at "-", or one on another channel, changes
-nothing. To have X0X go quiet for one of the other box's patterns, map it to an empty pattern.
+nothing. To have Diacid go quiet for one of the other box's patterns, map it to an empty pattern.
 While a song plays, and while it's stopped on the SONG screen, the song chooses the patterns and
 Program Changes are ignored. While you record a song, they're recorded like any other pattern
 change.
 
 ### MIDI CC
 
-A controller can turn X0X's knobs with MIDI CCs. Each part takes its CCs on its own channel, the
+A controller can turn Diacid's knobs with MIDI CCs. Each part takes its CCs on its own channel, the
 same one as its notes. MIX MIDI CH (channel 1 by default) takes the mixer, the effects and the
 master. A CC sets its knob just as turning it would, whatever page is showing. If REC is on while
 it plays, the CC records knob motion. Otherwise it sets the knob, and if the knob has motion in
@@ -836,21 +836,21 @@ A switch such as WAVE flips at 64, and a list such as SHAPE, MOD or CAR spreads 
 evenly over 0–127. CC 120 (all sound off) and CC 123 (all notes off) on a part's
 channel let go of the notes that MIDI holds there.
 
-X0X sends CCs when CC OUT (GLO) is on. With KNOBS, it sends a knob's CC each time you change it by
+Diacid sends CCs when CC OUT (GLO) is on. With KNOBS, it sends a knob's CC each time you change it by
 hand, whether with a knob, a row in a SEL list, or ENV and a knob. A CC that came in is never sent
 back, so a DAW that echoes MIDI doesn't loop. A part's level goes out twice, as CC 7 on the part's
-channel and as 102 to 106 on MIX MIDI CH. ALL also sends what knob motion and p-locks play, so X0X's
+channel and as 102 to 106 on MIX MIDI CH. ALL also sends what knob motion and p-locks play, so Diacid's
 lanes can drive other synths. The lanes send at most 4 CCs every 6 ms, and only while there is
 room left for the notes, so a busy pattern never loses a note to its CCs. In ALL, a CC that comes
 back with the value a lane just sent is ignored.
 
-When a project loads, and after an undo or a redo, X0X sends every knob on the map once, so a
+When a project loads, and after an undo or a redo, Diacid sends every knob on the map once, so a
 controller with LED rings shows the values as they are.
 
 ### USB audio
 
 Over the same USB cable, the FM-1 also shows up on your computer as an audio input called
-"X0X VB RIG FM-1". It has two channels at 44.1 kHz, and there's no driver to install. It carries what the
+"Diacid FM-1". It has two channels at 44.1 kHz, and there's no driver to install. It carries what the
 headphones hear, after VOLUME, in stereo.
 
 Record it in any audio app, or monitor it live through one. The FM-1 keeps its USB audio in step
@@ -859,7 +859,7 @@ app opens the input can click while the FM-1 settles.
 
 ### Screen reader
 
-X0X can tell a screen reader what its screen shows. Connect your FM-1 by USB, open the
+Diacid can tell a screen reader what its screen shows. Connect your FM-1 by USB, open the
 [FM-1 Screen Reader](https://charlesvestal.github.io/fm1-reader/) in Chrome or Edge, and click
 Connect. It reads out the page you're on and its knobs, and a knob's value as you turn it. It also
 reads list rows with their place ("clock out on, 1 of 22"), help cards, questions, steps you turn
@@ -880,13 +880,13 @@ Let go before it ends to cancel.
 If a button or knob does the wrong thing, calibrate the FM-1. Hold OCT- and OCT+ while you switch
 it on, and the screen asks you to press each button and turn each knob in turn.
 
-If X0X crashes, it shows a red CRASH screen and restarts by itself a few seconds later. The next
+If Diacid crashes, it shows a red CRASH screen and restarts by itself a few seconds later. The next
 start shows RESTARTED AFTER A CRASH and an address (PC ...) for a moment. If you report the
 problem, include that address and what you were doing.
 
-If X0X crashes twice in a row while starting, it starts in SAFE MODE instead. There's no sound,
-but USB works, so you can still install to it. Reinstall X0X, or put the stock firmware back
-(section 1). Press PLAY to try starting X0X normally again. If even safe mode fails twice,
+If Diacid crashes twice in a row while starting, it starts in SAFE MODE instead. There's no sound,
+but USB works, so you can still install to it. Reinstall Diacid, or put the stock firmware back
+(section 1). Press PLAY to try starting Diacid normally again. If even safe mode fails twice,
 the FM-1 drops into the chip's own update mode, and only the rescue below can reach it.
 
 <details><summary>Stuck on the start screen after changing BRIGHTNESS (0.9-beta and earlier)</summary>
@@ -915,18 +915,18 @@ can't either. Use the script, then install X0X 1.2.1 or later, which works on th
 Open Terminal, paste this line and press Return:
 
 ```
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/charlesvestal/fm1-x0x/main/tools/fm1_rescue.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/Besermenji/diacid-fm1/main/tools/fm1_rescue.sh)"
 ```
 
 1. If a window asks you to install the command line developer tools, click Install. When it has
    finished, paste the line again.
 2. If it asks for a password, type your Mac password (nothing shows as you type) and press Return.
 3. When it says it's waiting, plug the FM-1 in and switch it on. It crashes and goes blank, and
-   the script catches it. If X0X starts normally instead, hold OCT- and OCT+ until the countdown
+   the script catches it. If Diacid starts normally instead, hold OCT- and OCT+ until the countdown
    ends and the screen goes black. The script checks the chip, saves a backup of the FM-1's memory
    in the `fm1-rescue` folder in your home folder, and asks before it writes anything.
 4. Type **yes** and press Return. Don't unplug anything until it says it's restarting the FM-1.
-   The FM-1 then starts into its original firmware, and you can install X0X again from there.
+   The FM-1 then starts into its original firmware, and you can install Diacid again from there.
 
 The script downloads M-VAVE's FM-1 firmware (V16, and V15 from the Internet Archive) and JieLi's
 flash loader, and checks them against known fingerprints. It puts back the version whose
@@ -934,7 +934,7 @@ bootloader the FM-1 already has. To go from V15 to V16 after that, use M-VAVE's 
 script writes only the firmware area of the memory, never the bootloader or the FM-1's own
 settings, and it checks everything it writes. Running it again is always safe. If it fails, copy
 everything in the Terminal window and
-[open an issue](https://github.com/charlesvestal/fm1-x0x/issues). If the FM-1 never shows up at
+[open an issue](https://github.com/Besermenji/diacid-fm1/issues). If the FM-1 never shows up at
 all, Felucca's [FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter) can still reach
 it. It's a small RP2040 board wired to the USB lines.
 
@@ -1050,17 +1050,28 @@ one second play in the middle instead.
 
 ## 17. Credits
 
-X0X is free software under the GNU General Public License, version 3. If you share the
+Diacid is free software under the GNU General Public License, version 3. If you share the
 firmware, you must also share its source code.
 
+- Diacid is based on **X0X** by Charles Vestal and modified by Besermenji (from 2026-11-27, on
+  X0X 1.3). Other people's work in X0X is in it too: **luchak** (the reverb, and the rework of the
+  303's drive), **Kerem Kilic** (scales and the white-key mapping, the host tests, the signed
+  build), **Tom Peak Walcher** (tap tempo), **Filip Tomaszewski** (long 303 notes from SEQ),
+  **Nick Gregorich** (Start and Continue queued after a MIDI Stop) and **qnosuke** (the Japanese
+  manual of an earlier version).
 - The platform (hardware layer, USB, update loader, installer and storage) comes from
   **Felucca** by Leo Kuroshita, Hügelton Instruments.
 - The delay, the drive and some DSP building blocks come from **9W9** by athousanddetails, which
   is based on **ER-99** by Matthew Cieplak.
-- The reverb is by **luchak**.
 - The 303 comes from **schwung-303**, built on Open303 by Robin Schmidt (MIT license), with
   extensions based on jc303 and dm-Rat.
 - TB-3PO comes from **schwung-tb3po**, which is a port from the Phazerville Hemisphere Suite.
-- The fonts are Barlow Semi Condensed and Terminus (SIL Open Font License).
+- The second core follows what **Melodee** (keremimo) found, with **Jangada** (zednaked)'s
+  measurements. The 303's faster render is after **Optimist** (henri).
+- The screen reader's firmware side and the flash-chip list come from **fm1-base** (Charles
+  Vestal, Laurens).
+- The fonts are Barlow Semi Condensed and Terminus (SIL Open Font License). The JieLi AC79 SDK
+  files in the package (`uboot.boot`, `cfg_tool.bin`, `eq_cfg_hw.bin`) are under the Apache
+  License 2.0.
 
-M-VAVE and FM-1 are trademarks of their owners, and TB-303 is a Roland trademark. X0X is not affiliated with M-VAVE, Roland or Hügelton Instruments.
+M-VAVE and FM-1 are trademarks of their owners, and TB-303 is a Roland trademark. Diacid is not affiliated with M-VAVE, Roland, Hügelton Instruments or the authors of X0X.
