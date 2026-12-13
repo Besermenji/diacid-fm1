@@ -749,6 +749,8 @@ static int expect(const char *what, const char *val)
         got = engine_fx_dl_ping();
     else if (!strcmp(what, "perftest"))            /* -1 idle, 0..3 running, 4 done */
         got = perf.test;
+    else if (!strcmp(what, "perfdone"))            /* a finished run's results are kept (the editor's read) */
+        got = perf.done;
     else if (!strncmp(what, "synpots", 7))         /* synpotsP: how many T_SYN pots part P's tables give */
         got = engine_nparams(T_SYN, atoi(what + 7) % NPARTS);
     else if (!strncmp(what, "perfres", 7))         /* perfresK: scenario K's share of the CPU x 10 */

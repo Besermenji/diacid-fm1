@@ -107,7 +107,11 @@ static struct {
     uint16_t cps;                      /* the render's cycles per sample (cycle counter only) */
     uint8_t stall[3];                  /* fetch / read / write stall cycles, % */
     int8_t test, phase;                /* test: PT_IDLE, a scenario 0..PT_NTEST-1, PT_DONE (when phase is 4);
-                                        * phase: 0 stop, 1 settle, 2 measure, 3 put back, 4 done */
+                                        * phase: 0 stop, 1 settle, 2 measure, 3 put back, 4 over (finished or stopped).
+                                        * Only test == PT_DONE means the table is on screen: leaving PERF sets PT_IDLE
+                                        * with phase still 4. */
+    uint8_t done;                      /* res_* hold a finished run (the editor's read): set when it ends, cleared by
+                                        * the next start; leaving the page does not clear it (#48) */
     uint32_t test_t0;
     uint16_t res_load[PT_NTEST], res_cps[PT_NTEST];   /* per scenario: the render's share x 10, cycles per sample */
     uint16_t res_c2[PT_NTEST];         /* the second core's share x 10 */
@@ -1320,8 +1324,8 @@ static void save_project(void)
  * against the 24 MHz timer), the audio load and its peak, dropouts, stall cycles (when switched on),
  * and each stage's share of the CPU (the engine times them: engine.h ENG_PROF_N). PERF TEST plays
  * three patterns of its own (one 303, both, every part, dense) on the factory sound, and the last again
- * with the STAB and the PAD on FM, 1 s to settle and 3 s measured each, and keeps the table; then it puts back the project's
- * patterns, sound, tempo, mutes, chain and song mode. The project itself is never written. */
+ * with the STAB and the PAD on FM, 1 s to settle and 3 s measured each, and keeps the table until PERF is left; then it puts
+ * back the project's patterns, sound, tempo, mutes, chain and song mode. The project itself is never written. */
 static const char *const PT_N[PT_NTEST] = {"ONE 303", "BOTH 303S", "303S+SYN", "303S+FM"};
 static pattern_t perf_bench[3] X0X_POOL;
 static sound_t perf_snd X0X_POOL;
@@ -1426,6 +1430,7 @@ static void perf_test_start(void)
         seq_stop(&seq);
     perf.test = 0;
     perf.phase = 0;
+    perf.done = 0;
     for (p = 0; p < PT_NTEST; p++)
         perf.res_load[p] = perf.res_cps[p] = perf.res_c2[p] = perf.res_peak[p] = perf.res_c2_peak[p] = 0;
 }
@@ -1538,6 +1543,7 @@ static void perf_test_tick(void)
         perf.phase = 4;
         if (perf.test == PT_NTEST) {
             perf.test = PT_DONE;
+            perf.done = 1;
             say("PERF TEST DONE", 0);
         } else {
             perf.test = PT_IDLE;
@@ -1667,6 +1673,8 @@ static void set_view(int v)
         ui.prev_view = ui.view;
     if (v == V_PERF && ui.view != V_PERF)
         perf.have = 0;                                /* its counts ran on unseen: the first window starts them */
+    if (v != V_PERF && ui.view == V_PERF && perf.test == PT_DONE)
+        perf.test = PT_IDLE;                          /* the results stay until PERF is left: then live again (#48) */
     ui.view = (uint8_t)v;
     ui.overlay = O_NONE;
     build_pages();

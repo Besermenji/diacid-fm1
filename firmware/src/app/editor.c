@@ -96,7 +96,7 @@ static int ed_debug(uint32_t cmd, const uint8_t *a, uint32_t na)
     }
     if (cmd == ED_PERFT) {
         if (na >= 1u && a[0] == 1u) {
-            ed_b(perf.test >= 0 && perf.phase == 4);
+            ed_b(perf.done);                        /* (not perf.test: leaving PERF clears that, #48) */
             ed_b(plat_cpu2_on() ? 2u : 1u);
             ed_b(plat_vdc14_level);
             for (i = 0; i < 3u; i++) {
