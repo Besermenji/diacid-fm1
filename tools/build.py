@@ -358,13 +358,16 @@ def main():
     a = ap.parse_args()
     name = "diacid.fwsc"
     if a.release:
+        import repo_guard
+        if repo_guard.main():          # a release's links name the repository (words.tsv): only from there
+            raise SystemExit(1)
         # identity FM-1_8 + major, minor, patch as two digits each (1.3 -> FM-1_8010300). FM-1 is the
         # model the update tools match on; the leading 8 marks this modified build (X0X's own releases
         # are FM-1_9XXYYZZ). 12 of the 20 characters a package's identity holds; digits only after the
         # underscore, as the tools parse it.
-        m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(-[A-Za-z0-9]+)?", a.release)
+        m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(-[A-Za-z0-9]{1,6})?", a.release)
         if not m:
-            raise SystemExit(f"--release {a.release}: use X.Y[.Z][-suffix], up to two digits each")
+            raise SystemExit(f"--release {a.release}: use X.Y[.Z][-suffix], up to two digits each and a suffix of up to six letters or digits")
         PRODUCT = "FM-1_8%02d%02d%02d" % (int(m[1]), int(m[2]), int(m[3] or 0))
         VERSION = a.release.upper() if "BETA" in a.release.upper() else a.release.upper() + " BETA"
         name = f"diacid-{a.release}.fwsc"

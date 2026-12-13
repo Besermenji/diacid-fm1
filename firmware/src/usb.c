@@ -206,8 +206,10 @@ typedef char cfg_len_ok[sizeof CFG_DESC == CFG_LEN ? 1 : -1];
 static const uint8_t STR0[4] = {4, 3, 0x09, 0x04};
 static const uint8_t STR1[] = {14, 3, 'D', 0, 'i', 0, 'a', 0, 'c', 0, 'i', 0, 'd', 0};    /* Diacid: manufacturer */
 #ifdef FELUCCA_LOADER
-static const uint8_t STR2[] = {28, 3, 'D', 0, 'i', 0, 'a', 0, 'c', 0, 'i', 0, 'd', 0, ' ', 0, 'U', 0, 'p', 0,
-                               'd', 0, 'a', 0, 't', 0, 'e', 0};                          /* Diacid Update */
+static const uint8_t STR2[] = {38, 3, 'D', 0, 'i', 0, 'a', 0, 'c', 0, 'i', 0, 'd', 0, ' ', 0, 'F', 0, 'M', 0,
+                               '-', 0, '1', 0, ' ', 0, 'U', 0, 'p', 0, 'd', 0, 'a', 0, 't', 0, 'e', 0};
+                                    /* Diacid FM-1 Update: the Felucca family's installers (fm1ports.js PORT_NAMES, fm1_install.py)
+                                     * ask only ports named fm-1, felucca, ota...: the loader's name has to match one */
 #else
 static const uint8_t STR2[] = {24, 3, 'D', 0, 'i', 0, 'a', 0, 'c', 0, 'i', 0, 'd', 0, ' ', 0, 'F', 0, 'M', 0,
                                '-', 0, '1', 0};       /* Diacid FM-1: the port's name (hosts look for "FM-1") */

@@ -132,6 +132,8 @@ fi
 run host-build sh host/build_host.sh
 # the MCP server (tools/x0x_mcp.py): a JSON-RPC round trip, an unknown tool, a scenario, a render compared
 run mcp python3 tests/host/x0x_mcp_test.py
+# a release only from the repository the firmware's links name (tools/repo_guard.py)
+run repo-guard python3 tests/repo_guard_test.py
 # the FM-1's play tools: a chart as timed notes, channel messages only, the CC names the firmware's (no MIDI, no mido)
 run fm1-play python3 tests/host/fm1_play_test.py
 run songs python3 tests/host/x0x_song_test.py

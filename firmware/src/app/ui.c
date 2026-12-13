@@ -55,7 +55,7 @@ typedef struct {
     int8_t chain_first;
     uint32_t enc_t[NE];
     uint8_t enc_run[NE];               /* quick detents in a row (acceleration waits for a spin) */
-    char msg[40];
+    char msg[48];
     uint32_t msg_until;
     int8_t touched;                    /* knob cell being turned (4 = tempo), -1 none */
     uint32_t touch_until;
@@ -173,11 +173,20 @@ static char *put_hex(char *b, uint32_t v, int digits)
     return b;
 }
 
+#define MSG_FIT_W 236                  /* the header's message: what fits the 240 px screen, centred */
+static char *put_n(char *b, const char *s, char *end)      /* put_s that stops with room for the NUL before end */
+{
+    while (*s && b < end - 1)
+        *b++ = *s++;
+    *b = 0;
+    return b;
+}
 static void show(const char *a, const char *b)     /* the header's message, on the screen only */
 {
-    char *q = put_s(ui.msg, a);
+    char *end = ui.msg + sizeof ui.msg;
+    char *q = put_n(ui.msg, a, end);
     if (b)
-        put_s(q, b);
+        put_n(q, b, end);
     ui.msg_until = plat_ms() + 1300u;
 }
 static void say_as(const char *a, const char *b, uint32_t flags)
@@ -1556,7 +1565,7 @@ static void set_view(int v);
 
 static void run_action(int act, int arg)
 {
-    char t[40], *q;
+    char t[48], *q;
     switch (act) {
     case ACT_SAVE: save_project(); break;
     case ACT_CLEAR_PART:
@@ -1632,9 +1641,21 @@ static void run_action(int act, int arg)
         say("PERF TEST: 20 SECONDS", 0);
         break;
     case ACT_ABOUT:
-        q = put_s(t, "DIACID " X0X_VERSION "  MEM ");
-        q = put_s(put_i(q, project_mem_pct()), "%  CPU ");
-        put_s(put_i(q, (int)plat_cpu_pct()), "%");
+        /* "DIACID " + the longest version (99.99.99-ABCDEF BETA, tools/build.py) + "  MEM 100%  CPU 100%" is
+           47 characters; x0x.h fails the build for a version that would not fit t[48]. The header is 240 px
+           wide and draws the message in FONT_B, or FONT_S when that is too wide: a long version drops the name,
+           then the CPU, until what is left fits (a short one, 1.7 BETA, is whole). */
+        {
+            int k;
+            for (k = 0; k < 4; k++) {
+                q = k < 2 ? put_s(t, "DIACID " X0X_VERSION "  MEM ") : put_s(t, X0X_VERSION "  MEM ");
+                q = put_s(put_i(q, project_mem_pct()), "%");
+                if (k < 3)
+                    put_s(put_i(put_s(q, "  CPU "), (int)plat_cpu_pct()), "%");
+                if (text_w(k ? &FONT_S : &FONT_B, t) <= MSG_FIT_W)
+                    break;
+            }
+        }
         say(t, 0);
         break;
     default: break;
@@ -3082,7 +3103,10 @@ static void draw_header(void)
     cv_rect(0, HDR_H - 1, 240, 1, C_LINE);
     if (ui.msg_until && (int32_t)(ui.msg_until - plat_ms()) > 0) {   /* what a button just did */
         box(0, 0, 240, HDR_H - 1, part_col());
-        text_c(120, vc(&FONT_B, 0, HDR_H - 1), &FONT_B, ui.msg, C_BLACK);
+        {
+            const felucca_font_t *mf = text_w(&FONT_B, ui.msg) <= MSG_FIT_W ? &FONT_B : &FONT_S;   /* never cut at the edges */
+            text_c(120, vc(mf, 0, HDR_H - 1), mf, ui.msg, C_BLACK);
+        }
         cv_commit(0, 0, 0);
         return;
     }

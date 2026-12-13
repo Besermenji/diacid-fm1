@@ -14,8 +14,14 @@ repository, and the release notes link to it.
   (README.md, the manual's credits, the installer and site pages, the release notes).
 - The SIL OFL 1.1 texts of the two fonts (`assets/fonts/Barlow-OFL.txt`, `Terminus-LICENSE.txt`): the
   firmware holds the fonts as bitmaps, and the OFL asks for the copyright and licence to go with every copy.
-- The Apache-2.0 text, saying that it covers the JieLi AC79 SDK files that go into every package (below).
+- The Apache-2.0 text (`LICENSES/Apache-2.0.txt`, the SDK's own `LICENSE`), which covers the JieLi AC79 SDK files that go
+  into every package: `uboot.boot`, `cfg_tool.bin`, `eq_cfg_hw.bin`.
 - The MPL-2.0 files keep their headers; their source is part of the source offer above.
+
+Where the texts are: the release workflow attaches `LICENSE`, `LICENSING.md`, the Apache-2.0 text and the two OFL
+texts to each GitHub release, beside the packages (the shared builder only attests the packages themselves).
+`tools/make_pages.py` puts the same files in `firmware/notices/` on the site, beside the package it serves.
+
 
 ## Where the code comes from
 

@@ -14,6 +14,9 @@
 #ifndef X0X_VERSION                     /* a release build passes its own (tools/build.py --release) */
 #define X0X_VERSION "DEV"
 #endif
+/* ABOUT and the editor's INFO copy "DIACID " + the version into 48 / 32 bytes: 99.99.99-ABCDEF BETA is the
+   longest tools/build.py accepts (20 characters) */
+typedef char x0x_version_fits[sizeof(X0X_VERSION) <= 21 ? 1 : -1];
 #define PROJ_MAGIC 0x50305832u           /* "2X0P" */
 #define SET_FORMAT 1u                    /* the settings' object: stays 1 (a new setting takes a reserved byte) */
 #define DATA_FORMAT 2u                   /* the sound's and the stream's objects: raised when their layout changes */

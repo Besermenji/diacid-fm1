@@ -7,6 +7,7 @@ set -e
 cd "$(dirname "$0")/.."
 V="${1:?usage: tools/publish_pages.sh VERSION}"
 PKG="build/diacid-$V.fwsc"
+python3 tools/repo_guard.py || exit 1       # the site's links and the firmware's words URL name one repository
 [ -f "$PKG" ] || { echo "no $PKG: run ./build.sh --release $V first"; exit 1; }
 X0X_VERSION="$V" sh web/emu/build.sh
 python3 tools/make_pages.py "$PKG" "$V" build/pages

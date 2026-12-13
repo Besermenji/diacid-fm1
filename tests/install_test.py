@@ -67,9 +67,10 @@ class FakeFM1:
     """a MIDI backend with one FM-1 on it"""
 
     def __init__(self, image, identity="FM-1_015", name="FM-1", unplug_after=None, after_write="FM-1_900",
-                 stall_after=None, bad_addr=None, new_ota=(), jedec=0):
+                 stall_after=None, bad_addr=None, new_ota=(), jedec=0, loader_name="Diacid FM-1 Update"):
         self.image, self.unplug_after, self.after_write = image, unplug_after, after_write
         self.stall_after, self.bad_addr = stall_after, bad_addr
+        self.loader_name = loader_name       # the port name the package's loader shows after the reboot
         self.new_ota, self.jedec = set(new_ota), jedec   # identities whose ota.c cuts the plain answer; bsp#29's bytes
         self.served = self.bad = self.upgrades = self.hs_full = 0
         self.sent, self.links, self.gen, self.lock = [], [], 0, threading.Lock()
@@ -133,7 +134,7 @@ class FakeFM1:
             if self.stall_after and self.served >= self.stall_after:
                 return
             if addr == I.FINISH_CHECK:
-                threading.Timer(0.05, self.boot, ("ota-FM-1_900", "Felucca Update")).start()
+                threading.Timer(0.05, self.boot, ("ota-FM-1_900", self.loader_name)).start()
             elif addr == I.FINISH_WRITE:
                 threading.Timer(0.05, self.boot, (self.after_write, "Felucca")).start()
             else:
@@ -215,14 +216,19 @@ def installs():
     ok(rc == 0 and dev.bad == 0 and "done: the FM-1 runs FM-1_9001000" in out,
        "install: 0.9 (FM-1_909) -> 0.10 (FM-1_9001000), the longer identity verified after")
 
-    dev = FakeFM1(image, identity="ota-FM-1_900", name="Felucca Update")
+    dev = FakeFM1(image, identity="ota-FM-1_900", name="Diacid FM-1 Update")
     rc, out, err = cli([p, "--yes"], dev)
     ok(rc == 0 and dev.bad == 0 and dev.upgrades == 1 and "update mode" in out, "install: device already in update mode -> finishes the write")
 
-    dev = FakeFM1(image, identity="ota-FM-1_900", name="Diacid Update")
+    dev = FakeFM1(image, identity="ota-FM-1_900", name="Felucca Update")
     rc, out, err = cli([p, "--yes"], dev)
     ok(rc == 0 and dev.bad == 0 and dev.upgrades == 1 and "update mode" in out,
-       "install: the loader's own port name (Diacid Update) is found; \"Felucca Update\" above is an older loader's")
+       "install: an older loader (Felucca Update, still on a 1.7 FM-1 until a Diacid package is flashed) is found too")
+
+    dev = FakeFM1(image, loader_name="Felucca Update")
+    rc, out, err = cli([p, "--yes"], dev)
+    ok(rc == 0 and dev.bad == 0 and dev.upgrades == 2 and "done: the FM-1 runs FM-1_900" in out,
+       "install: running -> the older loader (its port reappears as Felucca Update) -> Felucca")
 
     dev = FakeFM1(image)
     rc, out, err = cli([p], dev, answer=False)
@@ -276,11 +282,11 @@ def errors():
     ok(rc == 4 and "disconnected" in err and "nothing was written" in err and time.monotonic() - t0 < 3,
        "unplugged in step 1 -> exit 4 'lost', nothing written")
     t0 = time.monotonic()
-    rc, out, err = cli([p, "--yes"], FakeFM1(image, identity="ota-FM-1_900", name="Felucca Update", unplug_after=3))
+    rc, out, err = cli([p, "--yes"], FakeFM1(image, identity="ota-FM-1_900", name="Diacid FM-1 Update", unplug_after=3))
     ok(rc == 4 and "run the install again" in err and time.monotonic() - t0 < 3, "unplugged during the write -> exit 4 at once")
-    rc, out, err = cli([p, "--yes"], FakeFM1(image, identity="ota-FM-1_900", name="Felucca Update", stall_after=3))
+    rc, out, err = cli([p, "--yes"], FakeFM1(image, identity="ota-FM-1_900", name="Diacid FM-1 Update", stall_after=3))
     ok(rc == 4 and "stopped answering" in err, "loader stops answering -> exit 4 after the idle time")
-    rc, out, err = cli([p, "--yes"], FakeFM1(image, identity="ota-FM-1_900", name="Felucca Update", bad_addr=len(image)))
+    rc, out, err = cli([p, "--yes"], FakeFM1(image, identity="ota-FM-1_900", name="Diacid FM-1 Update", bad_addr=len(image)))
     ok(rc == 4 and "outside the package" in err, "read past the package -> exit 4")
 
     rc, out, err = cli([p, "--yes"], FakeFM1(image, after_write="FM-1_015"))

@@ -29,6 +29,27 @@ from make_site import product_of, strip_module  # noqa: E402  (Felucca's: the pa
 
 REPO = "https://github.com/Besermenji/diacid-fm1"
 
+# The licence texts a package travels with (LICENSING.md, "Notices a release carries"): the GPL and the
+# Apache-2.0 text for the JieLi SDK files inside every package, the two fonts' OFL texts, the licensing
+# notes. release.yml attaches the same files to the GitHub release.
+NOTICES = ("LICENSE", "LICENSING.md", "LICENSES/Apache-2.0.txt",
+           "assets/fonts/Barlow-OFL.txt", "assets/fonts/Terminus-LICENSE.txt")
+
+NOTICES_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diacid: licences</title></head>
+<body style="font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem">
+<h1>Licences that go with the Diacid package</h1>
+<ul>
+<li><a href="LICENSE">LICENSE</a>: GPL-3.0, the licence of Diacid.</li>
+<li><a href="LICENSING.md">LICENSING.md</a>: where each part comes from and under which licence.</li>
+<li><a href="Apache-2.0.txt">Apache-2.0.txt</a>: covers the JieLi AC79 SDK files in every package
+(<code>uboot.boot</code>, <code>cfg_tool.bin</code>, <code>eq_cfg_hw.bin</code>).</li>
+<li><a href="Barlow-OFL.txt">Barlow-OFL.txt</a> and <a href="Terminus-LICENSE.txt">Terminus-LICENSE.txt</a>:
+SIL OFL 1.1, the two fonts the screen is drawn with.</li>
+</ul></body></html>
+"""
+
 LANDING = """<!doctype html>
 <html lang="en">
 <head>
@@ -81,6 +102,7 @@ install it at your own risk.</div>
   <a href="backup/"><strong>Back up your project</strong><span>Save your project to a file and load it back later. You can keep as many as you like.</span></a>
   <a href="https://charlesvestal.github.io/fm1-reader/"><strong>Screen reader</strong><span>Hear what the screen shows, in the page's own voice or through your own screen reader. FM-1 Screen Reader is Charles Vestal's.</span></a>
   <a href="firmware/__PKG__"><strong>Download __PKG__</strong><span>For the command-line installer: <code>python3 tools/fm1_install.py __PKG__</code></span></a>
+  <a href="firmware/notices/"><strong>Licences</strong><span>GPL-3.0 for Diacid, Apache-2.0 for the JieLi SDK files in the package, SIL OFL for the fonts: the texts and what each covers.</span></a>
   <a href="__REPO__"><strong>Source</strong><span>On GitHub under GPL-3.0. Based on X0X by Charles Vestal, modified by Besermenji, and built on Felucca by Hügelton Instruments.</span></a>
 </nav>
 <p class="small">To go back to the official firmware, use M-VAVE's own updater, M-UPGRADE, from
@@ -106,6 +128,10 @@ def main(pkg, version, out):
     for d in ("install", "manual", "firmware", "backup"):
         (out / d).mkdir(parents=True)
     shutil.copy(pkg, out / "firmware" / name)
+    (out / "firmware" / "notices").mkdir()
+    for n in NOTICES:
+        shutil.copy(SRC / n, out / "firmware" / "notices" / Path(n).name)
+    (out / "firmware" / "notices" / "index.html").write_text(NOTICES_PAGE, encoding="utf-8")
     # the installer
     page = (SRC / "web" / "x0x_installer.html").read_text(encoding="utf-8")
     lib = strip_module((SRC / "web" / "fm1pkg.js").read_text(encoding="utf-8")) + "\n" + \
