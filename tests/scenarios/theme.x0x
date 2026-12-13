@@ -1,0 +1,54 @@
+# THEME (GLO): DIACID is the sixth, and the default of a fresh project; a saved project keeps the theme it
+# was saved with (a saved 0-4 loads as it did before the sixth came), across a reboot.
+wait 300
+# a fresh project: DIACID
+expect palette 5
+tap GLO
+turn SELECT 16
+wait 300
+shot theme_diacid.png
+# six entries: DIACID is the last (turning up stays there), MONO is the one before
+turn ALGO 3
+expect palette 5
+turn ALGO -1
+expect palette 4
+turn ALGO -3
+expect palette 1
+wait 300
+shot theme_amber.png
+# saved as AMBER: AMBER after a reboot, and not DIACID
+tap SAVE
+wait 1500
+reboot
+wait 300
+expect palette 1
+# FACTORY RESET goes to the factory theme at once (DIACID) but saves nothing: the saved AMBER is back
+# after a reboot
+tap GLO
+turn SELECT 20
+tap SEL
+tap SEL
+wait 600
+expect palette 5
+reboot
+wait 300
+expect palette 1
+# a saved DIACID reopens as DIACID, and a saved GREEN (0, the first theme) as GREEN
+tap GLO
+turn SELECT 16
+turn ALGO 5
+expect palette 5
+tap SAVE
+wait 1500
+reboot
+wait 300
+expect palette 5
+tap GLO
+turn SELECT 16
+turn ALGO -5
+expect palette 0
+tap SAVE
+wait 1500
+reboot
+wait 300
+expect palette 0

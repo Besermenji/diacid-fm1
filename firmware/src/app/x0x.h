@@ -19,6 +19,7 @@
 typedef char x0x_version_fits[sizeof(X0X_VERSION) <= 21 ? 1 : -1];
 #define PROJ_MAGIC 0x50305832u           /* "2X0P" */
 #define SET_FORMAT 1u                    /* the settings' object: stays 1 (a new setting takes a reserved byte) */
+#define PALETTE_DEFAULT 5u               /* THEME of a fresh project (gfx.c PALETTES[]): DIACID */
 #define DATA_FORMAT 2u                   /* the sound's and the stream's objects: raised when their layout changes */
 
 typedef struct {
