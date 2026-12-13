@@ -1,9 +1,9 @@
 #!/bin/bash
 # FM-1 rescue: one command that puts M-VAVE's stock firmware back on an FM-1 stuck in a crash loop (macOS, Linux).
-#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/charlesvestal/fm1-x0x/main/tools/fm1_rescue.sh)"
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/Besermenji/diacid-fm1/main/tools/fm1_rescue.sh)"
 set -e
 DIR="$HOME/fm1-rescue"
-RAW="https://raw.githubusercontent.com/charlesvestal/fm1-x0x/main/tools"
+RAW="https://raw.githubusercontent.com/Besermenji/diacid-fm1/main/tools"
 # M-VAVE's FM-1 firmware: V16 from M-VAVE, V15 (no longer there) from the Internet Archive. The script writes the
 # one whose bootloader the FM-1 already has, so it is given both
 V15=db1642b2b6fa5c2cccb11ffd13878068bb28601678d3644049f99dc40e7edb8a
@@ -64,6 +64,6 @@ echo "If it asks for a password, type your computer's password (nothing shows wh
 echo "When it says it is waiting: plug the FM-1 in and switch it on."
 echo "If it crashes, it goes blank; that is when it is caught. (Ctrl-C stops it.)"
 echo "If it starts normally, put it in update mode: hold REC while you switch it on, or, on a"
-echo "firmware with a countdown (X0X, MONK-1), hold OCT- and OCT+ until the screen goes black."
+echo "firmware with a countdown (Diacid, MONK-1), hold OCT- and OCT+ until the screen goes black."
 echo
 exec sudo "$DIR/env/bin/python" "$DIR/fm1_rescue.py" "${PKGS[@]}" --ask --wait 300
