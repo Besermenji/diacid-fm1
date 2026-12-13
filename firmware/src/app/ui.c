@@ -219,6 +219,8 @@ static const char *const DIR_N[] = {"FWD", "REV", "PING", "RND"};
 static const char *const ONOFF_N[] = {"OFF", "ON"};
 static const char *const ROOT_N[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
 static const char *const THEME_N[] = {"GREEN", "AMBER", "CYAN", "RED", "MONO", "DIACID"};
+#define THEME_DIACID 5u                    /* THEME_N's last (gfx.c PALETTES[]): the one with the cyan FM values */
+typedef char theme_diacid_is_last[(sizeof(THEME_N) / sizeof(THEME_N[0]) == THEME_DIACID + 1u) ? 1 : -1];
 enum { G_DENS, G_ACC, G_SLIDE, G_OCTS, G_ROOT, G_SCALE, G_BASE, G_MUT, NGEN };
 static const x0x_param_t GEN_P[NGEN] = {
     {"DENS", 100, 70, 0}, {"ACCENT", 100, 40, 0}, {"SLIDE", 100, 25, 0}, {"OCTS", 2, 1, 0},
@@ -2835,7 +2837,7 @@ static uint16_t blend(uint16_t a, uint16_t b, int t)  /* a..b, t of 16 */
     return (uint16_t)((r << 11) | (g << 5) | bl);
 }
 static uint16_t part_col(void) { return PART_COL[ui.part]; }
-static uint16_t dim(uint16_t c, int t) { return blend(C_BLACK, c, t); }
+static uint16_t dim(uint16_t c, int t) { return blend(pal_bg, c, t); }   /* toward the background */
 
 static int32_t tw(const felucca_font_t *f, const char *s) { return text_w(f, s); }
 
@@ -3069,7 +3071,7 @@ static void arc(int32_t cx, int32_t cy, int32_t r, float v, uint16_t track, uint
         disc(fx + fm_cosf(e1) * rm - 0.5f, fy + fm_sinf(e1) * rm - 0.5f, th * 0.5f, hi >= 1.0f ? fill : track);
         if (hi > lo)
             disc(fx + fm_cosf(el) * rm - 0.5f, fy + fm_sinf(el) * rm - 0.5f, th * 0.5f, fill);
-        disc(fx + fm_cosf(ev) * rm - 0.5f, fy + fm_sinf(ev) * rm - 0.5f, th * 0.5f + 1.3f, C_BLACK);
+        disc(fx + fm_cosf(ev) * rm - 0.5f, fy + fm_sinf(ev) * rm - 0.5f, th * 0.5f + 1.3f, pal_bg);
         disc(fx + fm_cosf(ev) * rm - 0.5f, fy + fm_sinf(ev) * rm - 0.5f, th * 0.5f + 0.6f, C_WHITE);
     }
 }
@@ -3099,7 +3101,7 @@ static void draw_header(void)
 {
     char b[24];
     int32_t x;
-    cv_begin(240, HDR_H, C_BLACK);
+    cv_begin(240, HDR_H, pal_bg);
     cv_rect(0, HDR_H - 1, 240, 1, C_LINE);
     if (ui.msg_until && (int32_t)(ui.msg_until - plat_ms()) > 0) {   /* what a button just did */
         box(0, 0, 240, HDR_H - 1, part_col());
@@ -3131,7 +3133,7 @@ static void draw_header(void)
         if (seq.song_on) {
             b[0] = 'S';
             put_i(b + 1, (seq.playing ? seq.song_pos : ui.song_sel) + 1);
-            x = cv_text(132, vc(&FONT_B, 1, 17), &FONT_B, b, seq.song_rec ? RGB(255, 90, 80) : C_AMB);
+            x = cv_text(132, vc(&FONT_B, 1, 17), &FONT_B, b, seq.song_rec ? C_ALARM : C_AMB);
         } else {
             b[0] = 'P';
             put_i(b + 1, seq.ppat[part] + 1);
@@ -3164,7 +3166,7 @@ static void draw_header(void)
     if (seq.playing)
         play_icon(217, 4, (eng_step[TRK_BAR] & 3) == 0 ? C_WHITE : C_HI);
     if (ui.rec)
-        dot(231, 9, 4, RGB(255, 50, 50));
+        dot(231, 9, 4, C_ALARM);
     else if (ui.dirty)
         dot(233, 9, 1, C_GRAY);
     cv_commit(0, 0, 0);
@@ -3240,7 +3242,7 @@ static void draw_303(int band, int gen)
                 cv_line(x + 11, y + 2, x + 14, ny + 2, C_WHITE);
             }
         }
-        rbox(x + 1, 101 - o, 10, 4, 2, g && (st->flags & BS_ACCENT) ? C_WHITE : C_LINE);   /* its accent, its slide */
+        rbox(x + 1, 101 - o, 10, 4, 2, g && (st->flags & BS_ACCENT) ? C_ACC : C_LINE);   /* its accent, its slide */
         rbox(x + 1, 113 - o, 10, 4, 2, g && (st->flags & BS_SLIDE) ? col : C_LINE);
     }
     cv_text(3, vc(&FONT_XS, 99, 8) - o, &FONT_XS, "AC", C_GRAY);
@@ -3347,7 +3349,7 @@ static void draw_song(int band)
         put_i(t, k + 1);
         cv_text(4, vc(&FONT_XS, y, 11), &FONT_XS, t, k == ui.song_sel ? C_WHITE : C_GRAY);
         if (seq.song_on && seq.playing && k == seq.song_pos)
-            play_icon(26, y + 1, seq.song_rec ? RGB(255, 80, 70) : C_WHITE);
+            play_icon(26, y + 1, seq.song_rec ? C_ALARM : C_WHITE);
         if (k == sg->len) {                            /* one past the end: where the song grows */
             cv_text(50, vc(&FONT_XS, y, 11), &FONT_XS, k ? "END" : "EMPTY: WHITE KEYS ADD BARS", C_DIM);
             continue;
@@ -3434,7 +3436,7 @@ static void draw_mix(int band)
             gr = gr > 64 ? 64 : gr;
             rbox(206, 4, 8, 64, 4, C_LINE);
             if (gr > 1)
-                rbox(206, 4, 8, gr, 4, RGB(255, 80, 60));
+                rbox(206, 4, 8, gr, 4, C_ALARM);
             cv_text(218, 2, &FONT_XS, "GR", C_GRAY);
         }
     } else {
@@ -3445,10 +3447,10 @@ static void draw_mix(int band)
             put_s(put_i(put_s(t, "COMP -"), (int)(engine_gr_db() + 0.5f)), "dB");
         else
             put_s(t, "COMP 0dB");
-        cv_text(4, 20, &FONT_B, t, engine_gr_db() > 0.5f ? RGB(255, 110, 90) : C_GRAY);
+        cv_text(4, 20, &FONT_B, t, engine_gr_db() > 0.5f ? C_ALARM : C_GRAY);
         put_s(put_i(a, (int)plat_cpu_pct()), "%");
         cv_text(4, 50, &FONT_XS, "AUDIO LOAD", C_DIM);
-        cv_text(70, 50, &FONT_XS, a, plat_cpu_pct() > 85u ? RGB(255, 60, 60) : C_GRAY);
+        cv_text(70, 50, &FONT_XS, a, plat_cpu_pct() > 85u ? C_ALARM : C_GRAY);
         if (engine_guard_active())                    /* the overload guard is saving the CPU */
             cv_text(100, 50, &FONT_XS, "GUARD", C_AMB);
     }
@@ -3475,7 +3477,7 @@ static void draw_c1_stack(int y)                     /* under the interrupts' st
     used = plat_c1_stack_used();
     q = put_i(put_s(t, "C1 STACK "), (int)used);
     put_s(put_i(put_s(q, " / "), (int)size), " B");
-    text_r(236, y, &FONT_XS, t, used * 4u > size * 3u ? RGB(255, 80, 60) : C_GRAY);
+    text_r(236, y, &FONT_XS, t, used * 4u > size * 3u ? C_ALARM : C_GRAY);
 }
 static void draw_perf(int band)
 {
@@ -3510,7 +3512,7 @@ static void draw_perf(int band)
                 put_s(q, " TILL POWER-OFF");
             else if (proj.set.one_core)
                 put_s(q, " (GLO)");
-            text_r(236, 4, &FONT_XS, t, plat_cpu2_gave_up() ? RGB(255, 80, 60) : C_GRAY);
+            text_r(236, 4, &FONT_XS, t, plat_cpu2_gave_up() ? C_ALARM : C_GRAY);
         }
         if (perf.test >= 0) {
             int done = perf.phase == 4;
@@ -3554,7 +3556,7 @@ static void draw_perf(int band)
             q = put_i(q, (int)plat_irq_stack_used());
             q = put_s(q, " / ");
             put_s(put_i(q, (int)plat_irq_stack_size()), " B");
-            text_r(236, 46, &FONT_XS, t, plat_irq_stack_used() * 4u > plat_irq_stack_size() * 3u ? RGB(255, 80, 60) : C_GRAY);
+            text_r(236, 46, &FONT_XS, t, plat_irq_stack_used() * 4u > plat_irq_stack_size() * 3u ? C_ALARM : C_GRAY);
         }
         draw_c1_stack(57);
         return;
@@ -3584,7 +3586,7 @@ static void draw_perf(int band)
             q = put_i(q, (int)plat_irq_stack_used());
             q = put_s(q, " / ");
             put_s(put_i(q, (int)plat_irq_stack_size()), " B");
-            text_r(236, 46, &FONT_XS, t, plat_irq_stack_used() * 4u > plat_irq_stack_size() * 3u ? RGB(255, 80, 60) : C_GRAY);
+            text_r(236, 46, &FONT_XS, t, plat_irq_stack_used() * 4u > plat_irq_stack_size() * 3u ? C_ALARM : C_GRAY);
         }
         draw_c1_stack(56);
         return;
@@ -3609,10 +3611,10 @@ static void draw_perf(int band)
         if (plat_last_crash(c)) {                     /* a crash since power-on: its red screen's numbers, to photograph */
             q = put_hex(put_s(t, "CRASH  PC "), c[1], 8);
             put_hex(put_s(q, "  RA "), c[4], 8);
-            cv_text(4, 46, &FONT_XS, t, RGB(255, 80, 60));
+            cv_text(4, 46, &FONT_XS, t, C_ALARM);
             q = put_hex(put_s(t, "EMU "), c[2], 8);
             put_hex(put_s(q, "  DBG "), c[3], 8);
-            cv_text(4, 56, &FONT_XS, t, RGB(255, 80, 60));
+            cv_text(4, 56, &FONT_XS, t, C_ALARM);
         } else {
             if (perf.cps) {
                 q = put_s(t, "RENDER ");
@@ -3666,7 +3668,7 @@ static void draw_readout(void)
             if ((uint8_t)*q > '9')
                 vf = &FONT_M;
         ly = vc(vf, by, bh);
-        box(bx, by, bw, bh, C_BLACK);
+        box(bx, by, bw, bh, pal_bg);
         frame(bx, by, bw, bh, part_col());
         cv_text(bx + 12, vc(&FONT_B, by, bh), &FONT_B, nm, C_GRAY);
         w = tw(vf, num);
@@ -3731,10 +3733,10 @@ static void draw_list(int band)
 
 static void draw_ask(int band)
 {
-    uint16_t red = RGB(255, 80, 60);
+    uint16_t red = C_ALARM;
     if (band == 0) {
         frame(6, 10, 228, 62, red);
-        cv_rect(7, 71, 226, 1, C_BLACK);
+        cv_rect(7, 71, 226, 1, pal_bg);
         text_c(120, 24, &FONT_B, ui.ask_q[0], C_WHITE);
         text_c(120, 46, &FONT_S, ui.ask_q[1], C_GRAY);
     } else {
@@ -3872,7 +3874,7 @@ static void draw_main(void)
     int band, readout = ui.touched >= 0 && (int32_t)(ui.touch_until - plat_ms()) > 0 && ui.overlay == O_NONE;
     if (!readout)
         ui.touched = -1;
-    cv_begin(240, 2 * BAND_H, C_BLACK);           /* both bands, then one transfer: no tear between them */
+    cv_begin(240, 2 * BAND_H, pal_bg);           /* both bands, then one transfer: no tear between them */
     for (band = 0; band < 2; band++) {
         cv_band(band * BAND_H, BAND_H);
         if (ui.help)
@@ -3987,6 +3989,12 @@ static void knob_tag(char *t)
     }
 }
 
+/* an FM voice's own parameter (ratios, index, feedback, drift: not the chord's 4-10): cyan on DIACID */
+static int fm_own(pref_t r)
+{
+    return proj.set.palette >= THEME_DIACID && r.kind == R_ENG && r.a == T_SYN && r.b < NPARTS &&
+           SYN_TAG_IS_FM(proj.sound.v[T_SYN][r.b][SYN_TAG]) && (r.c < FM_SHAPE || (r.c > FM_DETUNE && r.c < FM_NPARAMS));
+}
 static void draw_knobs(void)
 {
     static uint32_t last_sig;
@@ -3995,7 +4003,7 @@ static void draw_knobs(void)
     if (sig == last_sig && blit_hash[3])
         return;
     last_sig = sig;
-    cv_begin(240, KNOB_H, C_BLACK);
+    cv_begin(240, KNOB_H, pal_bg);
     {   /* the rule; at its right end, where you are: the tag, then the page dots */
         char t[28];
         int dots = pg.n > 1 && ui.view != V_GLO;
@@ -4072,7 +4080,7 @@ static void draw_knobs(void)
                 r.kind == R_BTRANS || is_pan(r) || (r.kind == R_ENG && r.a == T_MST && r.c == MST_DJF));   /* from the middle */
         }
         pref_value_of(r, val, num, unit);
-        cell_value(cx, vc(&FONT_B, 53, 13), num, unit, touched ? C_WHITE : C_HI);
+        cell_value(cx, vc(&FONT_B, 53, 13), num, unit, touched ? C_WHITE : fm_own(r) ? DI_CYAN : C_HI);
     }
     cv_commit(3, 0, KNOB_Y);
 }
@@ -4682,7 +4690,7 @@ void ui_hold_saves(int on) { save_hold = (uint8_t)(on != 0); }
 void ui_redraw(void)
 {
     int i;
-    lcd_fill(0, 0, 240, 240, C_BLACK);
+    lcd_fill(0, 0, 240, 240, pal_bg);
     for (i = 0; i < 4; i++)
         blit_hash[i] = 0;
 }
