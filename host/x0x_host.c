@@ -51,6 +51,7 @@
  *   load N                       the overload guard sees every block cost N% (-1: as measured)
  *   peakreset                    restart the output peak (expect peak_db_min / peak_db_max)
  *   shot FILE.png                save the screen
+ *   splash T FILE.png            save the boot screen as it is T ms in (0..299; the device draws one every 30 ms: 0..270)
  *   leds                         print the lit buttons and keys
  *   expect WHAT VALUE            check state (playing, pattern, cue, view-part, pcmapN, ...): exit 1 on mismatch;
  *                                VALUE "<N" / ">N" is a bound
@@ -117,6 +118,7 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
                 fb[(y + j) * 240u + x + i] = px[j * w + i];
 }
 #include "../firmware/src/gfx.c"
+#include "../firmware/src/app/splash.c"
 
 /* ---------------------------------------------------------- platform --- */
 #include "../firmware/src/app/plat.h"
@@ -1519,9 +1521,9 @@ int main(int argc, char **argv)
         ann_frame(HELLO, sizeof HELLO, now_ms);
     }
     while (fgets(line, sizeof line, sc)) {
-        char cmd[32] = {0}, a[256] = {0}, b[64] = {0}, c[64] = {0}, line_d[64] = {0}, line_e[64] = {0};
+        char cmd[32] = {0}, a[256] = {0}, b[256] = {0}, c[64] = {0}, line_d[64] = {0}, line_e[64] = {0};
         lineno++;
-        if (line[0] == '#' || sscanf(line, "%31s %255s %63s %63s %63s %63s", cmd, a, b, c, line_d, line_e) < 1)
+        if (line[0] == '#' || sscanf(line, "%31s %255s %255s %63s %63s %63s", cmd, a, b, c, line_d, line_e) < 1)
             continue;
         if (!strcmp(cmd, "wait"))
             run_ms((uint32_t)atoi(a));
@@ -1639,6 +1641,23 @@ int main(int argc, char **argv)
         else if (!strcmp(cmd, "shot")) {
             snprintf(out, sizeof out, "%s/%s", dir, a);
             png_write(out);
+        } else if (!strcmp(cmd, "splash")) {              /* splash T FILE: frame 0 (the wordmark), then frame T over it, as on the device;
+                                                         * the screen as it was is put back */
+            static uint16_t keep[240 * 240];
+            char *end;
+            long t = strtol(a, &end, 10);
+            if (end == a || *end || t < 0 || t >= (long)SPLASH_MS || !b[0]) {
+                printf("line %d: splash T FILE: T 0..%u ms, then a file name\n", lineno, SPLASH_MS - 1u);
+                return 2;
+            }
+            memcpy(keep, fb, sizeof fb);
+            lcd_fill(0, 0, 240, 240, C_BLACK);
+            splash_frame(0);
+            if (t)
+                splash_frame((uint32_t)t);
+            snprintf(out, sizeof out, "%s/%s", dir, b);
+            png_write(out);
+            memcpy(fb, keep, sizeof fb);
         } else if (!strcmp(cmd, "leds")) {
             int i;
             printf("  leds: buttons");
