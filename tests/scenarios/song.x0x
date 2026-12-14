@@ -1,5 +1,7 @@
 # Part patterns, the song, knob motion: each part its own pattern, bars arranged, moves recorded.
 wait 300
+# the manual's figures are shot on DIACID, the default theme (docs/img: tools/gen_manual_figures.py)
+expect palette 5
 # 303 A (on screen at boot): a note on the quarters
 tapkey w0
 tapkey w4
