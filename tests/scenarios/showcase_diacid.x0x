@@ -1,0 +1,139 @@
+# DIACID showcase: the media's source. tools/capture_media.py runs this and builds the docs' and pages'
+# images from its shots. A fresh project is DIACID; a pattern plays; each screen is shot once, named as the
+# manual's figures are (screen-*.png) so they swap one for one. Shots are the same bytes on every run but one:
+# MIX's AUDIO LOAD is measured (screen-mix.png). PERF is not shot.
+# boot_NNN.png: the boot screen as the device draws it, one every 30 ms (0..270).
+wait 300
+expect palette 5
+splash 0 boot_000.png
+splash 30 boot_030.png
+splash 60 boot_060.png
+splash 90 boot_090.png
+splash 120 boot_120.png
+splash 150 boot_150.png
+splash 180 boot_180.png
+splash 210 boot_210.png
+splash 240 boot_240.png
+splash 270 boot_270.png
+# ---- a TB-3PO line on each 303 (the tour's)
+tap ARP
+tap OCT+
+turn ALGO 1
+tap ARP
+turn K1 -20
+tap OCT+
+turn ALGO -1
+tap EDIT
+# two ties by hand (TB-3PO writes none), as the tour does
+tap SEQ
+key w5 down
+turn K2 1
+key w5 up
+key w6 down
+turn K2 1
+key w6 up
+tap EDIT
+# ---- tempo 128, play
+press HOME
+turn SELECT 3
+release HOME
+expect tempo 128
+tap PLAY
+expect playing 1
+wait 3000
+shot screen-303.png
+turn K1 6
+shot screen-readout.png
+wait 1000
+tap ARP
+shot screen-tb3po.png
+tap EDIT
+tap SEQ
+wait 300
+shot screen-seq.png
+tap EDIT
+turn ALGO 1
+wait 300
+shot screen-303b.png
+# a line on STAB, SUB and PAD (the banner NEW LINE goes in 1.5 s)
+turn ALGO 1
+tap ARP
+tap OCT+
+tap EDIT
+wait 1700
+shot screen-stab.png
+turn ALGO 1
+tap ARP
+tap OCT+
+tap EDIT
+wait 1700
+shot screen-sub.png
+turn ALGO 1
+tap ARP
+tap OCT+
+tap EDIT
+wait 1700
+shot screen-pad.png
+turn ALGO -4
+tap HOME
+wait 300
+shot screen-home.png
+tap FX
+wait 1600
+shot screen-fx.png
+tap LFO
+wait 400
+shot screen-mix.png
+tap SEL
+shot screen-list.png
+tap HOME
+expect view 4
+tap GLO
+shot screen-global.png
+turn SELECT 20
+tap SEL
+shot screen-ask.png
+# HOME steps back: the ask, GLOBAL, MIX, HOME
+tap HOME
+expect view 5
+tap HOME
+expect view 4
+tap HOME
+expect view 0
+# ---- motion: 303 A's cutoff, one value a step over the 16 steps, played
+tap EDIT
+expect part 0
+lane 0 0 0 0 20
+lane 0 0 0 1 34
+lane 0 0 0 2 48
+lane 0 0 0 3 62
+lane 0 0 0 4 76
+lane 0 0 0 5 90
+lane 0 0 0 6 104
+lane 0 0 0 7 118
+lane 0 0 0 8 132
+lane 0 0 0 9 146
+lane 0 0 0 10 160
+lane 0 0 0 11 174
+lane 0 0 0 12 188
+lane 0 0 0 13 202
+lane 0 0 0 14 216
+lane 0 0 0 15 230
+wait 1500
+shot screen-motion.png
+# ---- the song: bars 1, 2, 1 (HOME's white keys), played from bar 1
+tap PLAY
+expect playing 0
+tap HOME
+expect view 0
+tap HOME
+expect view 6
+tapkey w0
+tapkey w1
+tapkey w0
+expect songlen 3
+tap PLAY
+wait 3000
+expect songpos 2
+shot screen-song.png
+tap PLAY

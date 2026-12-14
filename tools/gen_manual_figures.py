@@ -32,10 +32,16 @@ SHOTS = {"t04_303a.png": "screen-303.png", "t10_home.png": "screen-home.png",
 SONG_SHOTS = {"s04_song_playing.png": "screen-song.png", "s05_motion.png": "screen-motion.png"}   # build/scenarios/song
 
 
-def png_data_uri(path, scale=1):
+def nearest(path, scale=1):
+    """a screenshot as RGB, enlarged scale times by nearest neighbour (the pixels stay sharp)"""
     im = Image.open(path).convert("RGB")
     if scale != 1:
         im = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+    return im
+
+
+def png_data_uri(path, scale=1):
+    im = nearest(path, scale)
     b = io.BytesIO()
     im.save(b, "PNG", optimize=True)
     return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
@@ -152,7 +158,7 @@ def main():
     (OUT / "fm1-keys.svg").write_text(keymap())
     for d, shots in ((tour, SHOTS), (tour.parent / "song", SONG_SHOTS)):
         for src, dst in shots.items():
-            Image.open(d / src).convert("RGB").resize((480, 480), Image.NEAREST).save(OUT / dst, optimize=True)
+            nearest(d / src, 2).save(OUT / dst, optimize=True)
     print(f"figures in {OUT}: fm1-panel.svg, fm1-keys.svg, {len(SHOTS) + len(SONG_SHOTS)} screenshots")
 
 
