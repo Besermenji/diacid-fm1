@@ -403,8 +403,7 @@ static void fm1_main(void)
     }
     lcd_init();
     palette_set(PALETTE_DEFAULT);                   /* the factory theme (a saved project's is not read yet) */
-    draw_text_box(0, 96, 240, &FONT_M, "DIACID", C_HI, 1);
-    draw_text_box(0, 134, 240, &FONT_S, "303 303 STAB SUB PAD", C_GRAY, 1);
+    splash_frame(0);                                /* the wordmark and the formula, unlit (splash.c) */
     if (x0x_dbg.magic != DBG_MAGIC) {
         memset(&x0x_dbg, 0, sizeof x0x_dbg);
         x0x_dbg.magic = DBG_MAGIC;
@@ -461,7 +460,14 @@ static void fm1_main(void)
     fm1_delay_ms(30);
     if ((fm1_in.buttons & 3u) == 3u)
         panel_setup();                              /* OCT- + OCT+ held at power-on */
-    fm1_delay_ms(300);
+    {   /* the boot screen's frames (splash.c) in the same 300 ms the UI has always waited, the WDT fed */
+        uint32_t t0 = fm1_ticks(), k = 0, ms;
+        while ((ms = (fm1_ticks() - t0) / (1000u * FM1_TICKS_PER_US)) < SPLASH_MS) {
+            fm1_wdt_feed();
+            if (ms >= k * SPLASH_STEP_MS)
+                splash_frame(k++ * SPLASH_STEP_MS);
+        }
+    }
     lcd_fill(0, 0, 240, 240, C_BLACK);
     ui_init();
 
