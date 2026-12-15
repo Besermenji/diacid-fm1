@@ -78,6 +78,15 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); width
 .help ul { padding-left: 1.1rem; }
 .help label { display: inline-flex; gap: .4rem; align-items: center; margin: .5rem 0 0; color: var(--ink); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .btnface, .keyface { transition: none; } }
+.mcp { margin: 1.6rem 0 0; }
+.mcp h2 { font: 600 1.1rem "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0 0 .3rem; }
+.mcp p { margin: 0 0 .6rem; color: var(--muted); max-width: 70ch; }
+.mcp .snippet { max-width: 70ch; margin: 0 0 .6rem; }
+.mcp pre { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 14px; margin: 0 0 .5rem; overflow-x: auto; line-height: 1.45; }
+.mcp pre:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mcp code { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .88em; }
+.mcp .copy { font: inherit; font-size: .92rem; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: .3em .8em; cursor: pointer; }
+.mcp .copy.done { border-color: var(--accent); }
 kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 0 .3em; color: var(--ink); }
 </style>
 </head>
@@ -159,7 +168,16 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
       The page's voice is <a href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a> (GPL-3.0), from the FM-1 Screen Reader.</p>
   </div>
 </section>
+
+<section class="mcp" aria-labelledby="mcp-h">
+  <h2 id="mcp-h">From Claude Code</h2>
+  <p>Claude Code can run this firmware too. In the repository, its MCP server <code>x0x</code> plays Diacid in the
+    simulator and renders songs with these voices. Nothing on this page connects to it. To set it up, paste this in a terminal:</p>
+  <!--MCP-SETUP-->
+  <p><a href="../#claude">Example prompts</a> · <a href="__MCP_DOC__">docs/MCP.md</a></p>
+</section>
 </main>
+<!--MCP-COPY-->
 
 <script type="module">
 // The screen reader's words: words.js is fm1-reader's (web/emu/words.js, a copy), the words file Diacid's own
