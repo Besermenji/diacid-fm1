@@ -85,7 +85,7 @@ Paste this in a terminal. It needs `git`, `python3` and [Claude Code](https://cl
 
 <!-- MCP-SETUP: docs/MCP.md's "Set it up" block, copied by tools/make_pages.py --readme -->
 ```
-git clone https://github.com/Besermenji/fm1-x0x.git diacid
+git clone https://github.com/Besermenji/diacid-fm1.git diacid
 cd diacid
 printf '{"jsonrpc":"2.0","id":1,"method":"ping"}\n' | python3 tools/x0x_mcp.py
 claude
