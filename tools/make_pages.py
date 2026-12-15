@@ -14,6 +14,7 @@
   tools/make_pages.py build/diacid-0.1-beta.fwsc 0.1-beta OUT_DIR
   tools/make_pages.py --tokens IN.html OUT.html     one page with web/diacid.css and the MCP snippets in it (web/emu/build.sh)
   tools/make_pages.py --snippets                    the MCP snippets as JSON (docs/MCP.md's: tools/capture_pages.mjs checks the copy buttons with them)
+  tools/make_pages.py --readme                      README.md's MCP quick start set to docs/MCP.md's setup block (readme_with_mcp)
 
 Every page takes its colours from web/diacid.css: a page's <style> has a /*DIACID*/ comment where the sheet goes,
 and defines no :root colours of its own (with_tokens refuses a page that does, or that lacks the marker).
@@ -21,7 +22,8 @@ and defines no :root colours of its own (with_tokens refuses a page that does, o
 The "Diacid and Claude Code" section of the landing page and the emulator's panel take their text from docs/MCP.md and
 nowhere else (mcp_snippets): the setup block, and the four example prompts, which are the titles of its four sessions.
 A page marks where they go with <!--MCP-SETUP-->, <!--MCP-PROMPTS-->, <!--MCP-COPY--> (the copy buttons' script) and
-__MCP_DOC__ (the link to MCP.md). Static text and copy buttons: nothing on a page connects to MCP.
+__MCP_DOC__ (the link to MCP.md). Static text and copy buttons: nothing on a page connects to MCP. README.md's MCP
+quick start is the same setup block, after its README_MCP comment (--readme writes it, tests/host/pages_test.py checks it).
 
 The package must be a release build (./build.sh --release X.Y-beta): its identity, FM-1_8XXYYZZ, is
 what the installer checks the download against and what the FM-1 reports after the install."""
@@ -86,6 +88,26 @@ def mcp_snippets(md):
         raise SystemExit(f"docs/MCP.md: '## Four sessions' needs four '### \"what you say\"' headings, found "
                          f"{len(h3)} headings, {len(prompts)} quoted")
     return {"setup": body, "prompts": prompts}
+
+
+README_MCP = "<!-- MCP-SETUP: docs/MCP.md's \"Set it up\" block, copied by tools/make_pages.py --readme -->"
+
+
+def readme_with_mcp(readme, md):
+    """README.md's text with the fenced block right after its README_MCP line set to docs/MCP.md's setup block
+    (mcp_snippets). The line must be there once, and the next line must open a plain fence that is closed."""
+    lines = readme.split("\n")
+    at = [i for i, ln in enumerate(lines) if ln.strip() == README_MCP]
+    if len(at) != 1:
+        raise SystemExit(f"README.md must contain the line {README_MCP} once, found {len(at)}")
+    i = at[0] + 1
+    if i >= len(lines) or lines[i] != "```":
+        raise SystemExit("README.md: a plain ``` fence must follow the MCP-SETUP line")
+    try:
+        end = lines.index("```", i + 1)
+    except ValueError:
+        raise SystemExit("README.md: the MCP setup block's fence is not closed") from None
+    return "\n".join(lines[:i + 1] + mcp_snippets(md)["setup"].split("\n") + lines[end:])
 
 
 # One script for both pages: the text copied is the target's own textContent, so the clipboard holds what the page
@@ -345,6 +367,13 @@ if __name__ == "__main__":
         Path(sys.argv[3]).write_text(page_of(Path(sys.argv[2]).read_text(encoding="utf-8"), sys.argv[2]), encoding="utf-8")
     elif len(sys.argv) == 2 and sys.argv[1] == "--snippets":
         print(json.dumps(mcp_snippets((SRC / "docs" / "MCP.md").read_text(encoding="utf-8")), indent=1))
+    elif len(sys.argv) == 2 and sys.argv[1] == "--readme":
+        readme = SRC / "README.md"
+        was = readme.read_text(encoding="utf-8")
+        now = readme_with_mcp(was, (SRC / "docs" / "MCP.md").read_text(encoding="utf-8"))
+        if now != was:
+            readme.write_text(now, encoding="utf-8")
+        print("README.md: MCP setup block " + ("updated from docs/MCP.md" if now != was else "already docs/MCP.md's"))
     elif len(sys.argv) != 4:
         sys.exit(__doc__)
     else:

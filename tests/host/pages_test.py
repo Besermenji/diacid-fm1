@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The MCP snippets on the landing page and in the emulator (tools/make_pages.py) are docs/MCP.md's: the setup block
 and the four sessions' titles, read here again by their own small parser, then found in the pages as the text of the
-copy buttons' targets. A reworded or restructured MCP.md that make_pages cannot read must stop it, not ship old text."""
+copy buttons' targets, and README.md's MCP quick start (make_pages.py --readme). A reworded or restructured MCP.md
+that make_pages cannot read must stop it, not ship old text."""
 import html
 import re
 import sys
@@ -130,6 +131,26 @@ try:
     check(False, "a page with a marker but no copy script is refused")
 except SystemExit:
     check(True, "a page with a marker but no copy script is refused")
+
+# README.md's MCP quick start is the same block (tools/make_pages.py --readme), read here by its marker line
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+rl = readme.split("\n")
+marks = [i for i, ln in enumerate(rl) if ln == make_pages.README_MCP]
+check(len(marks) == 1 and rl[marks[0] + 1] == "```", "README.md: the MCP-SETUP line once, a plain fence after it")
+if len(marks) == 1:
+    rend = rl.index("```", marks[0] + 2)
+    check("\n".join(rl[marks[0] + 2:rend]) == want_setup == got["setup"], "README.md: its MCP block is docs/MCP.md's setup block")
+check(make_pages.readme_with_mcp(readme, md) == readme, "README.md is up to date (make_pages.py --readme changes nothing)")
+moved = make_pages.readme_with_mcp(readme, md.replace("cd diacid\n", "cd diacid-fm1\n", 1))
+check("\ncd diacid-fm1\n" in moved and moved.count("\n") == readme.count("\n"), "a changed MCP.md setup line reaches README.md")
+for what, text in (("no MCP-SETUP line", readme.replace(make_pages.README_MCP + "\n", "", 1)),
+                   ("two MCP-SETUP lines", readme.replace(make_pages.README_MCP, make_pages.README_MCP + "\n```\n```\n" + make_pages.README_MCP, 1)),
+                   ("no fence after it", readme.replace(make_pages.README_MCP + "\n```", make_pages.README_MCP + "\n\n```", 1))):
+    try:
+        make_pages.readme_with_mcp(text, md)
+        check(False, f"a README with {what} is refused")
+    except SystemExit:
+        check(True, f"a README with {what} is refused")
 
 print("pages: all ok" if not fails else f"pages: {len(fails)} failed")
 sys.exit(1 if fails else 0)
