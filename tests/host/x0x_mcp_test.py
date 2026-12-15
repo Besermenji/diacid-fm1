@@ -1054,6 +1054,86 @@ try:
         q = subprocess.run([cfg["command"]] + cfg["args"], cwd=ROOT / sub, capture_output=True, text=True,
                            input='{"jsonrpc":"2.0","id":1,"method":"ping"}\n', timeout=30)
         check('"result": {}' in q.stdout, f".mcp.json starts the server from {sub}/")
+
+    # docs/MCP.md says what the server's schemas say: every tool once in its table with its arguments (bold: the
+    # required ones), every call of a session with arguments the schema takes, the ask list, the .mcp.json block
+    import re
+
+    def type_ok(v, sch):
+        kinds = sch.get("type")
+        kinds = kinds if isinstance(kinds, list) else [kinds]
+        ok = {"string": isinstance(v, str), "integer": isinstance(v, int) and not isinstance(v, bool),
+              "number": isinstance(v, (int, float)) and not isinstance(v, bool), "boolean": isinstance(v, bool),
+              "object": isinstance(v, dict), "array": isinstance(v, list)}
+        return any(ok.get(k, False) for k in kinds) and ("enum" not in sch or v in sch["enum"])
+
+    def doc_problems(doc):
+        bad, T = [], x0x_mcp.TOOLS
+        rows, in_tools = {}, False
+        for ln in doc.splitlines():
+            if ln.startswith("| tool | arguments |"):
+                in_tools = True
+            elif not ln.startswith("|"):
+                in_tools = False
+            m = re.match(r"\| `(\w+)` \| ([^|]*) \| ", ln)
+            if in_tools and m:
+                if m[1] in rows:
+                    bad.append(f"{m[1]} is in the tables twice")
+                rows[m[1]] = m[2]
+        if set(rows) != set(T):
+            bad.append(f"tables differ from the tools: {sorted(set(rows) ^ set(T))}")
+        for name, cell in rows.items():
+            if name not in T:
+                continue
+            sch = T[name][2]
+            got = re.findall(r"(\*\*)?`(\w+)`", cell)
+            if {a for _, a in got} != set(sch["properties"]) or {a for b, a in got if b} != set(sch["required"]):
+                bad.append(f"{name}: arguments {cell!r} are not the schema's {sorted(sch['properties'])} "
+                           f"(required {sch['required']})")
+        for ln in doc.splitlines():
+            m = re.match(r"→ (\w+)(?: (\w+))? ?(\{.*\})?$", ln)
+            if not m or m[1] == "tr8s":                           # (tr8s-mcp's own tool: not ours to check)
+                continue
+            if m[1] not in T:
+                bad.append(f"call of a tool that is not one: {ln[:60]}")
+                continue
+            sch = T[m[1]][2]
+            try:
+                a = json.loads(m[3] or "{}")
+            except ValueError:
+                bad.append(f"call is not JSON: {ln[:60]}")
+                continue
+            for k, v in a.items():
+                if k not in sch["properties"]:
+                    bad.append(f"{m[1]}: no argument {k}")
+                elif not type_ok(v, sch["properties"][k]):
+                    bad.append(f"{m[1]}: {k}={v!r} is not {sch['properties'][k]}")
+            bad += [f"{m[1]}: {k} is required" for k in sch["required"] if k not in a]
+        bad += [f"mcp__x0x__{n} is not a tool" for n in re.findall(r"mcp__x0x__(\w+)", doc) if n not in T]
+        blocks = re.findall(r"```json\n(.*?)```", doc, re.S)
+        ask = [b for b in blocks if "permissions" in b]
+        asked = {n for n in re.findall(r"mcp__x0x__(\w+)", ask[0])} if ask else set()
+        if asked != {n for n, (_, d, _) in T.items() if "Claude Code asks first" in d}:
+            bad.append(f"the ask list is {sorted(asked)}")
+        cfgs = [b for b in blocks if "mcpServers" in b]
+        if not cfgs or json.loads(cfgs[0]) != json.loads((ROOT / ".mcp.json").read_text()):
+            bad.append("the .mcp.json block is not the repository's .mcp.json")
+        known = (ROOT / "tools" / "x0x_mcp.py").read_text() + (ROOT / ".mcp.json").read_text()
+        bad += [f"{v} is not a variable the server reads" for v in sorted(set(re.findall(r"X0X_[A-Z_]+", doc)))
+                if v not in known]
+        return bad
+
+    doc = (ROOT / "docs" / "MCP.md").read_text()
+    pr = doc_problems(doc)
+    check(not pr, "docs/MCP.md names every tool, argument, call and variable as the server does" + "".join(f"\n       {x}" for x in pr))
+    for what, a, b in (("a renamed argument in a table", "**`reference_wav`**", "**`reference`**"),
+                       ("an argument made optional", "**`confirm`**", "`confirm`"),
+                       ("a call with an argument it does not take", '"tempo": 128, "loops": 2}', '"tempo": 128, "bars": 2}'),
+                       ("a call with a wrong type", '{"n": 7, "x0b"', '{"n": "7", "x0b"'),
+                       ("a tool that does not exist", "→ listen {", "→ listen_halt {"),
+                       ("an ask list that lacks a tool", '"mcp__x0x__fm1_flash"', '"mcp__x0x__list_packages"'),
+                       ("a variable the server does not read", "`X0X_PLAYER`", "`X0X_PLAYERS`")):
+        check(doc.count(a) >= 1 and doc_problems(doc.replace(a, b, 1)), f"the doc check fails on {what}")
 finally:
     p.stdin.close()
     p.wait(timeout=10)
