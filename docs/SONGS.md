@@ -176,7 +176,7 @@ pattern 1
 
 Without it, the difference from the base as song text, then the lines it names as grids.
 
-**Editing.** The MCP tools `line_write`, `sound_set` and `fx_set` (BUILDING.md) change one line, one sound param or one
+**Editing.** The MCP tools `line_write`, `sound_set` and `fx_set` ([MCP.md](MCP.md)) change one line, one sound param or one
 FX or master param of a song file, and keep its comments and layout; a missing file starts an empty song. `fx_set`
 writes the whole name (`DECAY` becomes `REVERB DECAY`). It replaces the param's last line, or adds one after the song's
 other fx and master lines (else after its sounds). As COMP sets THRESH, RATIO and MAKEUP, a new `master COMP` goes
@@ -188,7 +188,7 @@ text's).
 ## Hearing a song
 
 A song or a backup can be heard on the computer, with the firmware's own voices: no FM-1 is needed. The MCP tools
-`render`, `listen` and `line_generate` (BUILDING.md) do it from Claude Code; from the shell:
+`render`, `listen` and `line_generate` ([MCP.md](MCP.md)) do it from Claude Code; from the shell:
 
 ```
 python3 tools/x0x_song.py render FILE OUTDIR --patterns 1,2 [--bars N]     # OUTDIR/render.wav
