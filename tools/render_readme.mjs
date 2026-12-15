@@ -22,7 +22,7 @@ const OUT = path.resolve(process.argv[2] || path.join(ROOT, "build/readme"));
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const CSS_URL = "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown.css";
 const CSS_SHA256 = "30d6a2994f02051441ecfb05af650c7373fa5fd5b82611d88fa9beab4572030d";
-const CONTEXT = "Besermenji/fm1-x0x";
+const CONTEXT = "Besermenji/diacid-fm1";
 const WIDTH = 1012;
 let failed = 0;
 const check = (ok, what) => { console.log((ok ? "  ok   " : "  FAIL ") + what); if (!ok) failed++; };
