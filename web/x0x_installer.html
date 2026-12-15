@@ -14,21 +14,31 @@
          font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
   main { max-width: 520px; margin: 0 auto; padding: 48px 16px; }
   h1 { font-size: 24px; font-weight: 600; margin: 0 0 24px; }
-  .lang { float: right; font-size: 13px; color: var(--muted); cursor: pointer; text-decoration: underline; background: none; padding: 0; color: var(--muted); }
+  .lang { float: right; font-size: 13px; color: var(--muted); cursor: pointer; text-decoration: underline; background: none; padding: 0; border: 0; border-radius: 0; }
   p { margin: 0 0 16px; }
-  button { font: inherit; background: var(--ink); color: var(--ground); border: 0; padding: 8px 20px; cursor: pointer; }
+  button { font: inherit; background: var(--accent); color: var(--ground); border: 1px solid var(--accent); border-radius: 8px; padding: 8px 20px; cursor: pointer; }
   button:disabled { opacity: .3; cursor: default; }
+  .panel { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 16px 4px; margin: 0 0 16px; }
+  .panel > :last-child { margin-bottom: 12px; }
   #status { margin-top: 16px; min-height: 1.6em; }
   .small { color: var(--muted); font-size: 13px; }
-  progress { width: 100%; height: 4px; margin-top: 16px; }
+  progress { display: block; width: 100%; height: 10px; margin-top: 16px; appearance: none; -webkit-appearance: none; border: 1px solid var(--edge); border-radius: 5px;
+             overflow: hidden; background: var(--ground); color: var(--accent); }
+  progress::-webkit-progress-bar { background: var(--ground); border-radius: 4px; }
+  progress::-webkit-progress-value { background: var(--accent); border-radius: 4px; }
+  progress::-moz-progress-bar { background: var(--accent); border-radius: 4px; }
+  /* crimson only when the step failed: show() empties #alert on every step that did not */
+  main:has(#alert:not(:empty)) progress::-webkit-progress-value { background: var(--bad); }
+  main:has(#alert:not(:empty)) progress::-moz-progress-bar { background: var(--bad); }
   pre { color: var(--muted); font-size: 12px; white-space: pre-wrap; margin-top: 16px; }
-  h2 { font-size: 18px; font-weight: 600; margin: 40px 0 12px; }
+  pre:empty { display: none; }
+  h2 { font-size: 18px; font-weight: 600; margin: 40px 0 12px; padding-top: 24px; border-top: 1px solid var(--rule); }
   ol { margin: 0 0 16px; padding-left: 20px; }
   input[type=file] { font: inherit; font-size: 13px; color: var(--muted); max-width: 100%; }
   .home { display: inline-block; font-weight: 700; letter-spacing: .03em; color: var(--muted); text-decoration: none; margin: 0 0 12px; }
   .home:hover, .home:focus-visible { color: var(--ink); }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  #alert { font-weight: 600; }
+  #alert { font-weight: 600; border-left: 3px solid var(--bad); padding-left: 12px; }
   #alert:empty { display: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>
@@ -47,11 +57,13 @@
     <a href="../manual/#recovering-an-fm-1-that-won-t-start" style="color:inherit" data-t="bricklink"></a></p>
   <p class="small" data-t="back"></p>
   <p class="small"><a href="https://www.m-vave.com/download" target="_blank" rel="noopener" style="color:inherit">www.m-vave.com/download<span class="sr" data-t="newtab"></span></a></p>
-  <p><button id="go" disabled data-t="install"></button></p>
-  <progress id="bar" max="100" value="0" data-t-label="progress"></progress>
-  <p id="status" role="status"></p>
-  <p id="alert" role="alert"></p>
-  <pre id="log"></pre>
+  <div class="panel">
+    <p><button id="go" disabled data-t="install"></button></p>
+    <progress id="bar" max="100" value="0" data-t-label="progress"></progress>
+    <p id="status" role="status"></p>
+    <p id="alert" role="alert"></p>
+    <pre id="log"></pre>
+  </div>
   <h2 data-t="stockh"></h2>
   <p class="small" data-t="stockwhy"></p>
   <p class="small"><span data-t="keep"></span> <a href="../backup/" style="color:inherit" data-t="keeplink"></a></p>

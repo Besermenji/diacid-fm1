@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1]
-PART_COLOURS = {"303A": "#4fae3a", "303B": "#2e9bd6", "STAB": "#d94fa6", "SUB": "#8a5cd6", "PAD": "#b8860b"}
+PART_COLOURS = {"303A": "var(--part-303a)", "303B": "var(--part-303b)", "STAB": "var(--part-stab)", "SUB": "var(--part-sub)", "PAD": "var(--part-pad)"}
 
 CSS = (SRC / "web" / "diacid.css").read_text(encoding="utf-8").strip() + """
 body {
@@ -58,7 +58,7 @@ a.home:hover { color: var(--accent); }
 pre:focus-visible, .table:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 .skip { position: absolute; left: 16px; top: -100px; background: var(--card); color: var(--link); padding: 8px 14px;
-        border: 2px solid var(--focus); border-radius: 8px; font-weight: 600; z-index: 10; }
+        border: 2px solid var(--edge); border-radius: 8px; font-weight: 600; z-index: 10; }
 .skip:focus { top: 12px; }
 .callout { border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 8px 8px 0; padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; }
 .callout p { margin: 0; }

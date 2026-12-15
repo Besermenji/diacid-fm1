@@ -8,6 +8,10 @@
  * roles   what the pages use: --ground --card --rule --edge --ink --muted --accent --link --focus --focus-halo --bad.
  *         --rule is the quiet divider (gunmetal: decoration only); --edge is a border that marks a control or
  *         frames a picture, and is >= 3:1 on the ground and the card.
+ * device  the same in both modes, because they sit on the emulator's drawn FM-1, which keeps its own dark colours:
+ *         --lamp (a lit button or key, a held one's ring, the Switch on button), --lamp-dim (a dim key), --lamp-ink
+ *         (text on a lamp), --latch (a button held down with Shift), --scrim (over the FM-1 until it is switched on).
+ * parts   --part-303a --part-303b --part-stab --part-sub --part-pad: the manual's part swatches, on every theme.
  *
  * Dark first. Light mode (prefers-color-scheme: light, or data-theme="light") is gunmetal ink on paper; acid
  * stays the focus ring, on a gunmetal halo, because acid on paper is 1.1:1. Text pairs are >= 4.5:1 in both
@@ -19,6 +23,9 @@
   --ground: var(--di-void); --card: var(--di-gunmetal); --rule: var(--di-gunmetal); --edge: var(--di-ash);
   --ink: var(--di-paper); --muted: var(--di-ash); --accent: var(--di-acid); --link: var(--di-cyan);
   --focus: var(--di-acid); --focus-halo: transparent; --bad: var(--di-crimson);
+  --lamp: var(--di-acid); --lamp-dim: var(--di-acid-dim); --lamp-ink: var(--di-void); --latch: var(--di-cyan);
+  --scrim: color-mix(in srgb, var(--di-void) 55%, transparent);
+  --part-303a: #4FAE3A; --part-303b: #2E9BD6; --part-stab: #D94FA6; --part-sub: #8A5CD6; --part-pad: #B8860B;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {

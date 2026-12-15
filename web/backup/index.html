@@ -18,23 +18,30 @@
   h2 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
   p { margin: 0 0 16px; }
   .small { color: var(--muted); font-size: 13px; }
-  button, label.pick { font: inherit; font-size: 14px; background: var(--ink); color: var(--ground); border: 0; padding: 6px 16px;
-                       cursor: pointer; display: inline-block; line-height: 1.6; }
-  label.pick { background: none; color: var(--ink); border: 1px solid var(--edge); padding: 5px 15px; }
+  button, label.pick { font: inherit; font-size: 14px; background: var(--accent); color: var(--ground); border: 1px solid var(--accent);
+                       border-radius: 8px; padding: 5px 16px; cursor: pointer; display: inline-block; line-height: 1.6; }
+  label.pick { background: none; color: var(--ink); border-color: var(--edge); }
   label.pick:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 4px var(--focus-halo); }
   label.pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   button:disabled { opacity: .3; cursor: default; }
   section { border-top: 1px solid var(--rule); padding: 20px 0 4px; }
   .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 16px; }
-  #statusBox { border-left: 3px solid var(--rule); padding: 4px 0 4px 12px; margin: 0 0 20px; min-height: 2.2em; font-size: 15px; }
+  #statusBox { background: var(--card); border-left: 3px solid var(--rule); border-radius: 0 8px 8px 0; padding: 8px 16px 8px 13px; margin: 0 0 20px; min-height: 2.2em; font-size: 15px; }
   #statusBox.ask { border-left-color: var(--accent); }
   #statusBox.err { border-left-color: var(--bad); }
   #statusBox p { margin: 0; }
-  progress { width: 100%; height: 4px; margin: 0 0 20px; display: block; }
+  progress { width: 100%; height: 10px; margin: 0 0 20px; display: block; appearance: none; -webkit-appearance: none; border: 1px solid var(--edge); border-radius: 5px;
+             overflow: hidden; background: var(--ground); color: var(--accent); }
+  progress::-webkit-progress-bar { background: var(--ground); border-radius: 4px; }
+  progress::-webkit-progress-value { background: var(--accent); border-radius: 4px; }
+  progress::-moz-progress-bar { background: var(--accent); border-radius: 4px; }
+  /* crimson only on failure: the status box says err */
+  #statusBox.err ~ progress::-webkit-progress-value { background: var(--bad); }
+  #statusBox.err ~ progress::-moz-progress-bar { background: var(--bad); }
   progress[hidden] { display: none; }
   ul.small { padding-left: 18px; margin: 24px 0 0; }
   ul.small li { margin: 0 0 6px; }
-  kbd { font: inherit; font-weight: 600; font-size: .9em; border: 1px solid var(--rule); border-bottom-width: 2px; padding: 0 4px; }
+  kbd { font: inherit; font-weight: 600; font-size: .9em; background: var(--ground); border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
   .home { display: inline-block; font-weight: 700; letter-spacing: .03em; color: var(--muted); text-decoration: none; margin: 0 0 12px; }
   .home:hover, .home:focus-visible { color: var(--accent); }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
