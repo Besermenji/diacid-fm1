@@ -124,6 +124,42 @@ Troubleshooting); otherwise recovery needs [FM-1-transporter](https://github.com
 
 ## Publishing a release
 
+Each release brings its pictures up to date. Before you push the tag:
+
+1. Make the images again. `tests/run_tests.sh` runs the tour and song scenarios into `build/scenarios/`; then
+
+   ```
+   python3 tools/gen_manual_figures.py      # docs/img: fm1-panel.svg, fm1-keys.svg and the screen-*.png
+   python3 tools/capture_media.py           # build/media, and docs/img/boot.gif (the README's)
+   ```
+
+   See what changed with `git status docs/img`, look at the changed images and commit them. The AUDIO LOAD figure
+   on `screen-mix.png` is measured on your computer and can change on every run; when it is that file's only
+   change, you need not commit it.
+2. Check them:
+
+   ```
+   python3 tools/capture_media.py --check
+   ```
+
+   It makes the images again in a temporary folder and compares each with the one in `docs/img/`, picture for
+   picture (not byte for byte, and leaving out the AUDIO LOAD figure). It prints every stale image and exits 1 if
+   there is one; it writes nothing. The release workflow runs the same check first, so a stale image stops the
+   release before anything is built or attested.
+3. Review the README:
+
+   ```
+   python3 tools/check_links.py      # every link and image in README.md
+   node tools/render_readme.mjs      # README.md as GitHub shows it, light and dark, in build/readme/
+   ```
+
+   `check_links.py` must pass its first group, "must resolve now". The second group, the addresses of
+   `besermenji/diacid-fm1` and its Pages site, fails until the repository has its new name (#27). Open the two
+   screenshots in `build/readme/` and read them. `render_readme.mjs` needs `gh` logged in and Google Chrome.
+4. Push the tag (below). Once the release is published, publish the site with `tools/publish_pages.sh VERSION`
+   (the last paragraph of this section). Until the repository has its new name (#27), the script refuses to run:
+   `tools/repo_guard.py` checks that `origin` is the repository the firmware's links name.
+
 Push a version tag (for example `v1.1.1`) to run `.github/workflows/release.yml`. It calls
 [`zvenson/fm1-build` at `v1`](https://github.com/zvenson/fm1-build/tree/v1), the same reviewed
 builder used by [Melodee](https://github.com/keremimo/melodee/commit/4f5fb6df7cb5573bd4694df78f81a0a416c0dfd2).
@@ -132,7 +168,8 @@ GitHub build provenance for both `diacid-VERSION.fwsc` and `diacid-VERSION-app.b
 engines used by the host tests are fetched at fixed commits. Test failures block attestation
 and publication.
 
-The workflow prepares a draft, verifies the packages' SHA-256 checksums and attestations
+The workflow first checks the images (its `visuals` job runs `tools/capture_media.py --check`, on Pillow as the
+builder installs it); then it prepares a draft, verifies the packages' SHA-256 checksums and attestations
 against the shared builder, source tag and commit, then publishes the release. Tags with a
 suffix (such as `v1.2-beta`) become prereleases. An existing public release is never rebuilt;
 use a new tag. Reruns can resume a draft. A manual run on a branch builds and attests a

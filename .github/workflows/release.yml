@@ -16,7 +16,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # BUILDING.md, "Publishing a release": the README's and the manual's images are this commit's. First, so a stale
+  # image stops the run before a draft is prepared or anything is built or attested
+  visuals:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5.6.0, Python 3.12: as the builder
+        with:
+          python-version: '3.12'
+      - name: Check docs/img against this commit (tools/capture_media.py --check)
+        run: |
+          set -euo pipefail
+          # Pillow as the builder installs it (unpinned): the fonts the check draws with are the release firmware's
+          python3 -m pip install Pillow
+          sudo apt-get install -y -qq libfribidi0
+          python3 -c "from PIL import features; assert features.check('raqm'), 'Pillow without raqm'"
+          python3 tools/capture_media.py --check
+
   prepare:
+    needs: visuals
     runs-on: ubuntu-24.04
     permissions:
       contents: write
