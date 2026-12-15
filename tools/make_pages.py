@@ -61,8 +61,12 @@ NOTICES_PAGE = """<!doctype html>
 body { background: var(--ground); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
 a { color: var(--link); }
 a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.home { display: inline-block; font-weight: 700; letter-spacing: .03em; color: var(--muted); text-decoration: none; }
+.home:hover { color: var(--accent); }
+code { background: var(--card); padding: .08em .35em; border-radius: 4px; }
 </style></head>
 <body>
+<a class="home" href="../../">Diacid</a>
 <h1>Licences that go with the Diacid package</h1>
 <ul>
 <li><a href="LICENSE">LICENSE</a>: GPL-3.0, the licence of Diacid.</li>
@@ -91,16 +95,12 @@ body { background: var(--ground); color: var(--ink); margin: 0; padding-inline: 
 main { max-width: 40rem; margin: 0 auto; }
 h1 { font: 700 2.6rem/1.1 "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0 0 .4rem; }
 .lede { color: var(--muted); margin: 0 0 1.6rem; max-width: 34rem; }
-.status { border: 1px solid var(--rule); background: var(--card); border-radius: 8px; padding: 12px 16px; margin: 0 0 2rem; }
+.status { border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 0 0 2rem; }
 .ways { display: grid; gap: 12px; margin: 0 0 2rem; }
 .ways a { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--rule);
           border-radius: 10px; padding: 14px 18px; }
 .ways a:hover { border-color: var(--accent); }
 .ways a:focus-visible { border-color: var(--accent); outline: 2px solid var(--focus); outline-offset: 2px; }
-.ways .card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; }
-.ways .card a { color: var(--link); text-decoration: none; border: 0; padding: 0; background: none; display: inline; }
-.ways .card a:hover, .ways .card a:focus-visible { text-decoration: underline; }
-.ways .card a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ways strong { font: 600 1.25rem "Barlow Semi Condensed", "Barlow", sans-serif; color: var(--accent); display: block; }
 .ways span { color: var(--muted); font-size: .95rem; }
 p.small { color: var(--muted); font-size: .9rem; }
@@ -117,7 +117,7 @@ lines for you. Write patterns, arrange them into a song and record your knob mov
 install it at your own risk.</div>
 <nav class="ways" aria-label="Get Diacid">
   <a href="emu/"><strong>Try it in the browser</strong><span>Listen right here, and play it with a mouse, a touch screen or the keyboard. It runs the same code as the FM-1, so you don't need one.</span></a>
-  <div class="card"><strong><a href="install/">Install v__VERSION__</a></strong><span>Connect your FM-1 by USB and install from Chrome or Edge. There's nothing to install on your computer.</span></div>
+  <a href="install/"><strong>Install v__VERSION__</strong><span>Connect your FM-1 by USB and install from Chrome or Edge. There's nothing to install on your computer.</span></a>
   <a href="manual/"><strong>Manual</strong><span>Get started in ten steps, then read about everything else.</span></a>
   <a href="backup/"><strong>Back up your project</strong><span>Save your project to a file and load it back later. You can keep as many as you like.</span></a>
   <a href="https://charlesvestal.github.io/fm1-reader/"><strong>Screen reader</strong><span>Hear what the screen shows, in the page's own voice or through your own screen reader. FM-1 Screen Reader is Charles Vestal's.</span></a>
