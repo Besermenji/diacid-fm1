@@ -9,11 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
-:root { --ground: #f4f5f6; --ink: #1c1f23; --muted: #5b626a; --rule: #d9dde1; --accent: #a35a08; --card: #fff; color-scheme: light; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --ground: #131518; --ink: #e6e8eb; --muted: #9aa1a9; --rule: #2d3137; --accent: #f0a043; --card: #1a1d21; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --ground: #131518; --ink: #e6e8eb; --muted: #9aa1a9; --rule: #2d3137; --accent: #f0a043; --card: #1a1d21; color-scheme: dark; }
+/*DIACID*/
 body { background: var(--ground); color: var(--ink); margin: 0; padding-inline: 16px; padding-block: 28px 48px;
        font: 400 16px/1.55 "Barlow", "Helvetica Neue", Arial, sans-serif; }
 main { max-width: 1040px; margin: 0 auto; }
@@ -21,7 +17,7 @@ header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.2re
 h1 { font: 700 2rem/1.1 "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0; }
 header p { margin: 0; color: var(--muted); }
 header nav { margin-left: auto; display: flex; gap: 1rem; }
-a { color: var(--accent); }
+a { color: var(--link); }
 /* at phone width the drawn panel keeps its controls 24 px or more (WCAG 2.5.8): it keeps a minimum width and
    scrolls sideways in its own box, not the page */
 .devicebox { overflow-x: auto; overscroll-behavior-x: contain; }
@@ -31,9 +27,9 @@ a { color: var(--accent); }
 .hit { position: absolute; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 12px;
        pointer-events: auto; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; appearance: none; }
 .hit.knob { cursor: ns-resize; border-radius: 50%; }
-.hit:focus-visible { outline: 3px solid #f0a043; outline-offset: 2px; }
-.device:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4.4% / 6.9%; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hit:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.device:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 4.4% / 6.9%; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .device svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .device canvas { position: absolute; left: 31.8%; top: 9.6875%; width: 20%; height: 31.25%; image-rendering: pixelated; background: #000; border-radius: 2px; }
@@ -57,7 +53,7 @@ a { color: var(--accent); }
 @media (orientation: portrait) and (max-width: 700px) { .turn { display: block; } }
 .start button:disabled { opacity: .6; cursor: progress; }
 .bar { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; margin: .9rem 0 0; color: var(--muted); font-size: .92rem; }
-.bar button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: .3em .8em; cursor: pointer; }
+.bar button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: .3em .8em; cursor: pointer; }
 .bar button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
 .bar .cpu { font-variant-numeric: tabular-nums; }
 #alert:empty { display: none; }
@@ -69,7 +65,7 @@ a { color: var(--accent); }
 .reader legend { float: left; font-weight: 600; margin-right: .4rem; padding: 0; }
 .reader label { display: inline-flex; gap: .4rem; align-items: center; cursor: pointer; }
 .reader .row { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
-.reader button { font: inherit; font-size: .92rem; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: .3em .8em; cursor: pointer; }
+.reader button { font: inherit; font-size: .92rem; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 8px; padding: .3em .8em; cursor: pointer; }
 .reader button:disabled { opacity: .5; cursor: default; }
 .reader .now { margin: .6rem 0 0; padding: .45rem .8rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); min-height: 1.55em; }
 .reader .now:empty::before { content: "Nothing said yet."; color: var(--muted); }

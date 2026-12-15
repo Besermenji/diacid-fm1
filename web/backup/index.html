@@ -10,22 +10,18 @@
 <title>Back up · Diacid</title>
 <meta name="description" content="Save the project on an FM-1 running Diacid to a file, and load it back later. It works in Chrome or Edge.">
 <style>
-  :root { --bg: #fff; --fg: #000; --dim: #6b6b6b; --rule: #ddd; --accent: #a35a08; --bad: #d33; color-scheme: light; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #000; --fg: #fff; --dim: #888; --rule: #333; --accent: #f0a043; --bad: #f55; color-scheme: dark; }
-  }
-  :root[data-theme="dark"] { --bg: #000; --fg: #fff; --dim: #888; --rule: #333; --accent: #f0a043; --bad: #f55; color-scheme: dark; }
-  body { margin: 0; background: var(--bg); color: var(--fg);
+  /*DIACID*/
+  body { margin: 0; background: var(--ground); color: var(--ink);
          font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
   main { max-width: 640px; margin: 0 auto; padding-inline: 16px; padding-block: 48px; }
   h1 { font-size: 24px; font-weight: 600; margin: 0 0 16px; }
   h2 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
   p { margin: 0 0 16px; }
-  .small { color: var(--dim); font-size: 13px; }
-  button, label.pick { font: inherit; font-size: 14px; background: var(--fg); color: var(--bg); border: 0; padding: 6px 16px;
+  .small { color: var(--muted); font-size: 13px; }
+  button, label.pick { font: inherit; font-size: 14px; background: var(--ink); color: var(--ground); border: 0; padding: 6px 16px;
                        cursor: pointer; display: inline-block; line-height: 1.6; }
-  label.pick { background: none; color: var(--fg); border: 1px solid var(--rule); padding: 5px 15px; }
-  label.pick:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  label.pick { background: none; color: var(--ink); border: 1px solid var(--edge); padding: 5px 15px; }
+  label.pick:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 4px var(--focus-halo); }
   label.pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   button:disabled { opacity: .3; cursor: default; }
   section { border-top: 1px solid var(--rule); padding: 20px 0 4px; }
@@ -39,9 +35,9 @@
   ul.small { padding-left: 18px; margin: 24px 0 0; }
   ul.small li { margin: 0 0 6px; }
   kbd { font: inherit; font-weight: 600; font-size: .9em; border: 1px solid var(--rule); border-bottom-width: 2px; padding: 0 4px; }
-  .home { display: inline-block; font-weight: 700; letter-spacing: .03em; color: var(--dim); text-decoration: none; margin: 0 0 12px; }
+  .home { display: inline-block; font-weight: 700; letter-spacing: .03em; color: var(--muted); text-decoration: none; margin: 0 0 12px; }
   .home:hover, .home:focus-visible { color: var(--accent); }
-  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   label.pick { position: relative; }
   a { color: inherit; }
 </style>

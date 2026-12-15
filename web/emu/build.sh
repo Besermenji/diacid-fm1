@@ -16,7 +16,9 @@ emcc -O2 -ffp-contract=off -std=gnu99 -Wall -Wno-unused-function -Wno-unused-par
     -DX0X_HOST -DX0X_WEB "-DX0X_VERSION=\"$(printf %s "${X0X_VERSION:-DEV}" | tr a-z A-Z)\"" -Ifirmware/src -Ifirmware/src/dsp -Ibuild/gen \
     --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 \
     -o build/emu/x0x.wasm web/emu/x0x_web.c $U
-cp web/emu/index.html web/emu/worklet.js web/emu/words.js build/emu/
+cp web/emu/worklet.js web/emu/words.js build/emu/
+# the page, with web/diacid.css (its colours) in it
+python3 tools/make_pages.py --tokens web/emu/index.html build/emu/index.html
 # the screen reader's voice (the "This page's voice" choice): fm1-reader's tts.js and eSpeak NG, beside Diacid
 R=../fm1-reader/web
 if [ -f "$R/tts.js" ]; then
