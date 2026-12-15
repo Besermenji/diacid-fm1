@@ -17,7 +17,8 @@ emcc -O2 -ffp-contract=off -std=gnu99 -Wall -Wno-unused-function -Wno-unused-par
     --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 \
     -o build/emu/x0x.wasm web/emu/x0x_web.c $U
 cp web/emu/worklet.js web/emu/words.js build/emu/
-# the page, with web/diacid.css (its colours) in it
+# the page, with web/diacid.css (its colours) and docs/MCP.md's snippets in it
+# (its "Example prompts" link, ../#claude, is the landing page's: it is dead when build/emu is served on its own)
 python3 tools/make_pages.py --tokens web/emu/index.html build/emu/index.html
 # the screen reader's voice (the "This page's voice" choice): fm1-reader's tts.js and eSpeak NG, beside Diacid
 R=../fm1-reader/web
