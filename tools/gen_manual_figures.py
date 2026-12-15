@@ -153,14 +153,22 @@ def keymap():
     return "".join(s)
 
 
-def main():
-    tour = Path(sys.argv[1]) if len(sys.argv) > 1 else SRC / "build" / "scenarios" / "tour"
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "fm1-panel.svg").write_text(panel(tour / "t04_303a.png"))
-    (OUT / "fm1-keys.svg").write_text(keymap())
+def figures(tour, out):
+    """every figure into out, from the tour's screenshots in tour and the song's in tour/../song; their names"""
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "fm1-panel.svg").write_text(panel(tour / "t04_303a.png"))
+    (out / "fm1-keys.svg").write_text(keymap())
+    names = ["fm1-panel.svg", "fm1-keys.svg"]
     for d, shots in ((tour, SHOTS), (tour.parent / "song", SONG_SHOTS)):
         for src, dst in shots.items():
-            nearest(d / src, 2).save(OUT / dst, optimize=True)
+            nearest(d / src, 2).save(out / dst, optimize=True)
+            names.append(dst)
+    return names
+
+
+def main():
+    tour = Path(sys.argv[1]) if len(sys.argv) > 1 else SRC / "build" / "scenarios" / "tour"
+    figures(tour, OUT)
     print(f"figures in {OUT}: fm1-panel.svg, fm1-keys.svg, {len(SHOTS) + len(SONG_SHOTS)} screenshots")
 
 

@@ -130,6 +130,8 @@ else
     skipnote ota-entry "(no build/diacid.fwsc: run ./build.sh, the update-path tests need it)"
 fi
 run host-build sh host/build_host.sh
+# tools/capture_media.py --check: a stale image fails it, a measured AUDIO LOAD digit does not (on images made here)
+run media-check python3 tests/host/capture_media_test.py
 # the MCP server (tools/x0x_mcp.py): a JSON-RPC round trip, an unknown tool, a scenario, a render compared
 run mcp python3 tests/host/x0x_mcp_test.py
 # the MCP snippets on the landing page and in the emulator are docs/MCP.md's (tools/make_pages.py)
