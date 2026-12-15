@@ -5,12 +5,13 @@
   OUTDIR/screen-*.png   every screen of tests/scenarios/showcase_diacid.x0x, 480x480 (2x, nearest neighbour)
   OUTDIR/boot.gif       the boot screen: the host's `splash T` for T = 0, 30 .. 270 (the frames the device draws,
                         one every SPLASH_STEP_MS = 30 ms), 480x480, the last frame held so it reads
+  docs/img/boot.gif     the same bytes: the README's hero (README_GIF; GitHub renders it only from the repository)
 
   tools/capture_media.py [OUTDIR] [--rebuild]       (OUTDIR default: build/media)
 
 Builds build/host/x0x_host (host/build_host.sh) when it is missing or older than its sources, or with --rebuild.
 Needs Pillow and a C compiler; no network. (A host build from a clean build/ makes the fonts: Pillow with raqm,
-BUILDING.md's prerequisites.) Writes only into OUTDIR (its own screen-*.png and boot.gif are replaced).
+BUILDING.md's prerequisites.) Writes only into OUTDIR (its own screen-*.png and boot.gif are replaced) and README_GIF.
 The same commit gives the same bytes, but for the AUDIO LOAD digits on screen-mix.png: the host measures them."""
 import argparse
 import subprocess
@@ -28,6 +29,7 @@ SPLASH_STEP_MS = 30                 # firmware/src/app/splash.c: one frame every
 SPLASH_FRAMES = range(0, 300, SPLASH_STEP_MS)
 HOLD_MS = 1500                      # the last frame stays this long before the loop restarts
 SCALE = 2
+README_GIF = SRC / "docs" / "img" / "boot.gif"      # the README's copy of boot.gif (its screens are the manual's figures)
 # what the host build reads: the simulator, the firmware and its tables' generators
 SOURCES = ["host", "firmware/src", "firmware/hal", "firmware/words.tsv", "tools/gen_font.py",
            "tools/gen_dsp_tables.py", "tools/gen_words.py"]
@@ -89,8 +91,11 @@ def main():
         frames = [nearest(tmp / f"boot_{t:03d}.png", SCALE) for t in SPLASH_FRAMES]
         colours = boot_gif(frames, out / "boot.gif")
         written.append(out / "boot.gif")
+        if README_GIF.resolve() != (out / "boot.gif").resolve():
+            README_GIF.write_bytes((out / "boot.gif").read_bytes())
     total = sum(p.stat().st_size for p in written)
-    print(f"{len(got)} screens and boot.gif ({len(frames)} frames, {colours} colours) in {out}: {total / 1024:.0f} KiB")
+    print(f"{len(got)} screens and boot.gif ({len(frames)} frames, {colours} colours) in {out}: {total / 1024:.0f} KiB; "
+          f"boot.gif also in {README_GIF.relative_to(SRC)}")
 
 
 if __name__ == "__main__":
