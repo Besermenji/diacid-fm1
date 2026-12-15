@@ -1,5 +1,7 @@
 # A tour of every screen, for looking at (screenshots in build/scenarios/tour/).
 wait 300
+# the manual's figures are shot on DIACID, the default theme (docs/img: tools/gen_manual_figures.py)
+expect palette 5
 # a little content: a TB-3PO line on each 303
 tap ARP
 tap OCT+

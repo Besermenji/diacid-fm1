@@ -6,7 +6,8 @@
   docs/img/fm1-keys.svg    the key bed: what the black and white keys do in Diacid
   docs/img/screen-*.png    screenshots from the simulator (2x, nearest neighbour)
 
-  tools/gen_manual_figures.py [TOUR_DIR]      (default build/scenarios/tour: run the tour first)
+  tools/gen_manual_figures.py [TOUR_DIR]      (default build/scenarios/tour: run the tour and song scenarios first,
+                                               tests/run_tests.sh does; they are shot on DIACID, which they assert)
 
 The panel layout follows the FM-1: two knob pairs and the octave buttons on the left, the
 screen in the middle, four knobs and two rows of six buttons on the right, and the keys below:
@@ -23,6 +24,7 @@ OUT = SRC / "docs" / "img"
 FONT = "'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif"
 
 BODY, TRAY, KEY_W, KEY_B, KNOB, BTN, LABEL = "#3a3d42", "#26282c", "#d9dadc", "#c9cacd", "#1f2124", "#2e3135", "#e8e8ea"
+WHAT = "#B8FF2C"                    # the "what it does" labels: DIACID's acid, the colour of the screen's values
 WHITE_N = 16
 BLACK_AFTER = [0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14]          # black key k sits after white key BLACK_AFTER[k]
 SHOTS = {"t04_303a.png": "screen-303.png", "t10_home.png": "screen-home.png",
@@ -96,7 +98,7 @@ STYLE = (f"<style>.lbl{{font:600 17px {FONT};fill:{LABEL};letter-spacing:.06em}}
          f".btn{{font:600 15px {FONT};fill:{LABEL};letter-spacing:.05em}}.btn.small{{font-size:12px}}"
          f".key{{font:700 17px {FONT};fill:#2a2c30}}.keysub{{font:600 12px {FONT};fill:#4d5056}}"
          f".cap{{font:600 15px {FONT};fill:#9aa0a8;letter-spacing:.04em}}"
-         f".what{{font:500 13px {FONT};fill:#f0a043}}</style>")
+         f".what{{font:500 13px {FONT};fill:{WHAT}}}</style>")
 
 
 def panel(screen_png):
