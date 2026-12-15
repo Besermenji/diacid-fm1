@@ -12,6 +12,10 @@
   firmware/diacid-VERSION.fwsc   the package the installer writes; also the download
 
   tools/make_pages.py build/diacid-0.1-beta.fwsc 0.1-beta OUT_DIR
+  tools/make_pages.py --tokens IN.html OUT.html     one page with web/diacid.css in it (web/emu/build.sh)
+
+Every page takes its colours from web/diacid.css: a page's <style> has a /*DIACID*/ comment where the sheet goes,
+and defines no :root colours of its own (with_tokens refuses a page that does, or that lacks the marker).
 
 The package must be a release build (./build.sh --release X.Y-beta): its identity, FM-1_8XXYYZZ, is
 what the installer checks the download against and what the FM-1 reports after the install."""
@@ -29,6 +33,20 @@ from make_site import product_of, strip_module  # noqa: E402  (Felucca's: the pa
 
 REPO = "https://github.com/Besermenji/diacid-fm1"
 
+DIACID = SRC / "web" / "diacid.css"
+MARK = "/*DIACID*/"
+
+
+def with_tokens(page, name):
+    """page with web/diacid.css where its /*DIACID*/ comment is. One marker, and no :root of the page's own: the
+    colours are the sheet's."""
+    if page.count(MARK) != 1:
+        raise SystemExit(f"{name} must contain {MARK} once")
+    css = re.sub(r"/\*.*?\*/", "", "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", page, re.S)), flags=re.S)
+    if re.search(r":root\s*[{\[:,]", css):                 # a :root rule in a <style>; not a script or a comment
+        raise SystemExit(f"{name} defines its own :root: its colours come from web/diacid.css")
+    return page.replace(MARK, DIACID.read_text(encoding="utf-8").strip())
+
 # The licence texts a package travels with (LICENSING.md, "Notices a release carries"): the GPL and the
 # Apache-2.0 text for the JieLi SDK files inside every package, the two fonts' OFL texts, the licensing
 # notes. release.yml attaches the same files to the GitHub release.
@@ -37,8 +55,14 @@ NOTICES = ("LICENSE", "LICENSING.md", "LICENSES/Apache-2.0.txt",
 
 NOTICES_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Diacid: licences</title></head>
-<body style="font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem">
+<title>Diacid: licences</title>
+<style>
+/*DIACID*/
+body { background: var(--ground); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+</style></head>
+<body>
 <h1>Licences that go with the Diacid package</h1>
 <ul>
 <li><a href="LICENSE">LICENSE</a>: GPL-3.0, the licence of Diacid.</li>
@@ -61,11 +85,7 @@ LANDING = """<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
-:root { --ground: #f4f5f6; --ink: #1c1f23; --muted: #5b626a; --rule: #d9dde1; --accent: #a35a08; --card: #fff; color-scheme: light; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --ground: #131518; --ink: #e6e8eb; --muted: #9aa1a9; --rule: #2d3137; --accent: #f0a043; --card: #1a1d21; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --ground: #131518; --ink: #e6e8eb; --muted: #9aa1a9; --rule: #2d3137; --accent: #f0a043; --card: #1a1d21; color-scheme: dark; }
+/*DIACID*/
 body { background: var(--ground); color: var(--ink); margin: 0; padding-inline: 16px; padding-block: 48px 64px;
        font: 400 17px/1.6 "Barlow", "Helvetica Neue", Arial, sans-serif; }
 main { max-width: 40rem; margin: 0 auto; }
@@ -76,16 +96,16 @@ h1 { font: 700 2.6rem/1.1 "Barlow Semi Condensed", "Barlow", sans-serif; margin:
 .ways a { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--rule);
           border-radius: 10px; padding: 14px 18px; }
 .ways a:hover { border-color: var(--accent); }
-.ways a:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+.ways a:focus-visible { border-color: var(--accent); outline: 2px solid var(--focus); outline-offset: 2px; }
 .ways .card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; }
-.ways .card a { color: var(--accent); text-decoration: none; border: 0; padding: 0; background: none; display: inline; }
+.ways .card a { color: var(--link); text-decoration: none; border: 0; padding: 0; background: none; display: inline; }
 .ways .card a:hover, .ways .card a:focus-visible { text-decoration: underline; }
-.ways .card a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ways .card a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ways strong { font: 600 1.25rem "Barlow Semi Condensed", "Barlow", sans-serif; color: var(--accent); display: block; }
 .ways span { color: var(--muted); font-size: .95rem; }
 p.small { color: var(--muted); font-size: .9rem; }
-a { color: var(--accent); }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -131,7 +151,7 @@ def main(pkg, version, out):
     (out / "firmware" / "notices").mkdir()
     for n in NOTICES:
         shutil.copy(SRC / n, out / "firmware" / "notices" / Path(n).name)
-    (out / "firmware" / "notices" / "index.html").write_text(NOTICES_PAGE, encoding="utf-8")
+    (out / "firmware" / "notices" / "index.html").write_text(with_tokens(NOTICES_PAGE, "notices page"), encoding="utf-8")
     # the installer
     page = (SRC / "web" / "x0x_installer.html").read_text(encoding="utf-8")
     lib = strip_module((SRC / "web" / "fm1pkg.js").read_text(encoding="utf-8")) + "\n" + \
@@ -140,19 +160,26 @@ def main(pkg, version, out):
     for mark in ("/*LIB*/", "/*META*/"):
         if page.count(mark) != 1:
             raise SystemExit(f"x0x_installer.html must contain {mark} once")
+    page = with_tokens(page, "x0x_installer.html")
     (out / "install" / "index.html").write_text(page.replace("/*LIB*/", lib).replace("/*META*/", meta), encoding="utf-8")
-    # the backup page (self-contained)
-    shutil.copy(SRC / "web" / "backup" / "index.html", out / "backup" / "index.html")
+    # the backup page (self-contained, but for the colours)
+    (out / "backup" / "index.html").write_text(
+        with_tokens((SRC / "web" / "backup" / "index.html").read_text(encoding="utf-8"), "backup/index.html"), encoding="utf-8")
     # the manual (a complete page; its images beside it)
     subprocess.run([sys.executable, str(SRC / "tools" / "manual_html.py"), str(SRC / "docs" / "MANUAL.md"),
                     str(out / "manual" / "index.html")], check=True, capture_output=True)
     shutil.copytree(SRC / "docs" / "img", out / "manual" / "img")
     # the landing page
-    (out / "index.html").write_text(LANDING.replace("__VERSION__", html.escape(version)).replace("__PKG__", name)
-                                    .replace("__REPO__", REPO), encoding="utf-8")
+    (out / "index.html").write_text(with_tokens(LANDING, "landing page").replace("__VERSION__", html.escape(version))
+                                    .replace("__PKG__", name).replace("__REPO__", REPO), encoding="utf-8")
     emu = SRC / "build" / "emu"
     if not (emu / "x0x.wasm").exists():
         raise SystemExit("no build/emu/x0x.wasm: run web/emu/build.sh (needs Emscripten)")
+    # the page, wasm and worklet are one build (web/emu/build.sh): a page that is not the source's, with its colours, means
+    # a stale build/emu, and it would ship beside a wasm that may not match it
+    want = with_tokens((SRC / "web" / "emu" / "index.html").read_text(encoding="utf-8"), "emu/index.html")
+    if (emu / "index.html").read_text(encoding="utf-8") != want:
+        raise SystemExit("build/emu is older than web/emu/ (index.html differs): run web/emu/build.sh again")
     shutil.copytree(emu, out / "emu")
     # the screen reader's words files (fm1-reader): every one ever made, for the devices that point at them
     shutil.copytree(SRC / "web" / "words", out / "words")
@@ -161,6 +188,9 @@ def main(pkg, version, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) == 4 and sys.argv[1] == "--tokens":
+        Path(sys.argv[3]).write_text(with_tokens(Path(sys.argv[2]).read_text(encoding="utf-8"), sys.argv[2]), encoding="utf-8")
+    elif len(sys.argv) != 4:
         sys.exit(__doc__)
-    main(*sys.argv[1:4])
+    else:
+        main(*sys.argv[1:4])

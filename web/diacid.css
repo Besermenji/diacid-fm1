@@ -1,0 +1,38 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* The DIACID colours for every page. tools/make_pages.py inlines this file at the marker a page's <style> has
+ * (the word DIACID in a comment), and tools/manual_html.py puts it first in the manual's CSS, so a page defines
+ * no colours of its own.
+ *
+ * --di-*  the palette, the same hex values as firmware/src/diacid_theme.h (the screen's), plus three for the
+ *         light page: paper, white and mist.
+ * roles   what the pages use: --ground --card --rule --edge --ink --muted --accent --link --focus --focus-halo --bad.
+ *         --rule is the quiet divider (gunmetal: decoration only); --edge is a border that marks a control or
+ *         frames a picture, and is >= 3:1 on the ground and the card.
+ *
+ * Dark first. Light mode (prefers-color-scheme: light, or data-theme="light") is gunmetal ink on paper; acid
+ * stays the focus ring, on a gunmetal halo, because acid on paper is 1.1:1. Text pairs are >= 4.5:1 in both
+ * modes (see the table in the pull request for #54). Fonts are the pages' own. */
+:root {
+  --di-void: #050607; --di-gunmetal: #141A1E; --di-slate: #4A545C; --di-ash: #9AA3AA; --di-acid-dim: #7FB81E;
+  --di-acid: #B8FF2C; --di-cyan: #00F0C8; --di-amber: #FF9500; --di-crimson: #FF3B30;
+  --di-paper: #F4F5F6; --di-white: #FFFFFF; --di-mist: #D9DDE1;
+  --ground: var(--di-void); --card: var(--di-gunmetal); --rule: var(--di-gunmetal); --edge: var(--di-ash);
+  --ink: var(--di-paper); --muted: var(--di-ash); --accent: var(--di-acid); --link: var(--di-cyan);
+  --focus: var(--di-acid); --focus-halo: transparent; --bad: var(--di-crimson);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --ground: var(--di-paper); --card: var(--di-white); --rule: var(--di-mist); --edge: var(--di-slate);
+    --ink: var(--di-gunmetal); --muted: var(--di-slate); --accent: var(--di-gunmetal); --link: var(--di-gunmetal);
+    --focus: var(--di-acid); --focus-halo: var(--di-gunmetal); --bad: var(--di-crimson);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --ground: var(--di-paper); --card: var(--di-white); --rule: var(--di-mist); --edge: var(--di-slate);
+  --ink: var(--di-gunmetal); --muted: var(--di-slate); --accent: var(--di-gunmetal); --link: var(--di-gunmetal);
+  --focus: var(--di-acid); --focus-halo: var(--di-gunmetal); --bad: var(--di-crimson);
+  color-scheme: light;
+}
+:focus-visible { box-shadow: 0 0 0 4px var(--focus-halo); }

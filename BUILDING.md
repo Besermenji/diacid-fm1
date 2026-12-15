@@ -210,6 +210,11 @@ cd build/pages && python3 -m http.server 8000
 # open http://localhost:8000/install/
 ```
 
+Every page takes its colours from `web/diacid.css` (the DIACID palette, the same hex values as the screen's
+`firmware/src/diacid_theme.h`): `tools/make_pages.py` inlines it into each page, `web/emu/build.sh` into the
+emulator's, and `tools/manual_html.py` into the manual (then regenerate `docs/manual.html` with it). A page has
+a `/*DIACID*/` comment in its `<style>` and no `:root` colours of its own.
+
 The MCP tool `fm1_flash` does the same for a release package, behind a prompt (see above).
 
 Installing firmware is at your own risk. If the FM-1 no longer starts but reaches the chip's

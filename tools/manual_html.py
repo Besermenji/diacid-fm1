@@ -20,24 +20,7 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[1]
 PART_COLOURS = {"303A": "#4fae3a", "303B": "#2e9bd6", "STAB": "#d94fa6", "SUB": "#8a5cd6", "PAD": "#b8860b"}
 
-CSS = """
-:root {
-  --ground: #f4f5f6; --sheet: #ffffff; --ink: #1c1f23; --muted: #5b626a; --rule: #d9dde1;
-  --accent: #a35a08; --code-bg: #eef0f2; --swatch-ring: rgba(0,0,0,.18);
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ground: #131518; --sheet: #1a1d21; --ink: #e6e8eb; --muted: #9aa1a9; --rule: #2d3137;
-    --accent: #f0a043; --code-bg: #24282d; --swatch-ring: rgba(255,255,255,.22);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --ground: #131518; --sheet: #1a1d21; --ink: #e6e8eb; --muted: #9aa1a9; --rule: #2d3137;
-  --accent: #f0a043; --code-bg: #24282d; --swatch-ring: rgba(255,255,255,.22);
-  color-scheme: dark;
-}
+CSS = (SRC / "web" / "diacid.css").read_text(encoding="utf-8").strip() + """
 body {
   background: var(--ground); color: var(--ink); margin: 0;
   font: 400 17px/1.6 "Barlow", "Helvetica Neue", Arial, sans-serif;
@@ -54,11 +37,11 @@ p { margin: 0 0 1rem; }
 ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
 li { margin: .2rem 0; }
 strong { font-weight: 600; }
-a { color: var(--accent); text-underline-offset: 2px; }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+a { color: var(--link); text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 code, pre { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
-code { background: var(--code-bg); padding: .08em .35em; border-radius: 4px; }
-pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
+code { background: var(--card); padding: .08em .35em; border-radius: 4px; }
+pre { background: var(--card); padding: 14px 16px; border-radius: 8px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
 pre code { background: none; padding: 0; font-size: inherit; }
 hr { display: none; }
 .table { overflow-x: auto; margin: 0 0 1.3rem; }
@@ -67,28 +50,28 @@ th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; 
 th { font-family: "Barlow Semi Condensed", "Barlow", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: .82rem; color: var(--muted); }
 td:first-child { white-space: nowrap; }
 .lede { color: var(--muted); margin-bottom: 1.6rem; }
-.status { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 16px; }
+.status { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 16px; }
 .status p { margin: 0; }
 a.home { color: inherit; text-decoration: none; }
 main > a.home { display: inline-block; font: 700 1rem "Barlow Semi Condensed", "Barlow", sans-serif; letter-spacing: .03em; color: var(--muted); margin: 0 0 .4rem; }
 a.home:hover { color: var(--accent); }
-pre:focus-visible, .table:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
-.skip { position: absolute; left: 16px; top: -100px; background: var(--sheet); color: var(--accent); padding: 8px 14px;
-        border: 2px solid var(--accent); border-radius: 8px; font-weight: 600; z-index: 10; }
+pre:focus-visible, .table:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+.skip { position: absolute; left: 16px; top: -100px; background: var(--card); color: var(--link); padding: 8px 14px;
+        border: 2px solid var(--focus); border-radius: 8px; font-weight: 600; z-index: 10; }
 .skip:focus { top: 12px; }
-.callout { border-left: 3px solid var(--accent); background: var(--sheet); border-radius: 0 8px 8px 0; padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; }
+.callout { border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 8px 8px 0; padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; }
 .callout p { margin: 0; }
 details { border: 1px solid var(--rule); border-radius: 8px; padding: 0 16px; margin: 0 0 1.2rem; }
 details > summary { cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--muted); }
 details[open] > summary { margin-bottom: .4rem; }
 details > :last-child { margin-bottom: 1rem; }
-.swatch { display: inline-block; width: .7em; height: .7em; border-radius: 3px; margin-right: .4em; vertical-align: .02em; box-shadow: 0 0 0 1px var(--swatch-ring); }
+.swatch { display: inline-block; width: .7em; height: .7em; border-radius: 3px; margin-right: .4em; vertical-align: .02em; box-shadow: 0 0 0 1px var(--edge); }
 nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
 .figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
 figure { margin: 0; flex: 0 1 auto; }
 figure img { display: block; max-width: 100%; height: auto; border-radius: 10px; }
-figure.shot img { width: 300px; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--rule); }
+figure.shot img { width: 300px; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--edge); }
 figure.wide { flex-basis: 100%; }
 figure.wide img { width: 100%; }
 figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
