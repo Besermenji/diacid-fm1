@@ -460,11 +460,12 @@ static void fm1_main(void)
     fm1_delay_ms(30);
     if ((fm1_in.buttons & 3u) == 3u)
         panel_setup();                              /* OCT- + OCT+ held at power-on */
-    {   /* the boot screen's frames (splash.c) in the same 300 ms the UI has always waited, the WDT fed */
+    {   /* the boot screen (splash.c): its frames for SPLASH_ANIM_MS, then the finished frame stays on to
+         * SPLASH_MS (nothing is redrawn: it is the same picture), the WDT fed */
         uint32_t t0 = fm1_ticks(), k = 0, ms;
         while ((ms = (fm1_ticks() - t0) / (1000u * FM1_TICKS_PER_US)) < SPLASH_MS) {
             fm1_wdt_feed();
-            if (ms >= k * SPLASH_STEP_MS)
+            if (k * SPLASH_STEP_MS < SPLASH_ANIM_MS && ms >= k * SPLASH_STEP_MS)
                 splash_frame(k++ * SPLASH_STEP_MS);
         }
     }

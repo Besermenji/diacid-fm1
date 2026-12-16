@@ -37,7 +37,8 @@ from gen_manual_figures import SHOTS, SONG_SHOTS, SRC, figures, nearest
 HOST = SRC / "build" / "host" / "x0x_host"
 SCENARIOS = SRC / "tests" / "scenarios"
 SCENARIO = SCENARIOS / "showcase_diacid.x0x"
-SPLASH_STEP_MS = 30                 # firmware/src/app/splash.c: one frame every 30 ms, frames 0..270 in the 300 ms
+SPLASH_STEP_MS = 30                 # firmware/src/app/splash.c: one frame every 30 ms, frames 0..270 in SPLASH_ANIM_MS (300 ms);
+                                    # the device then holds the last one on to SPLASH_MS
 SPLASH_FRAMES = range(0, 300, SPLASH_STEP_MS)
 HOLD_MS = 1500                      # the last frame stays this long before the loop restarts
 SCALE = 2
