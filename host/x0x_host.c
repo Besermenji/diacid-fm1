@@ -1646,8 +1646,8 @@ int main(int argc, char **argv)
             static uint16_t keep[240 * 240];
             char *end;
             long t = strtol(a, &end, 10);
-            if (end == a || *end || t < 0 || t >= (long)SPLASH_MS || !b[0]) {
-                printf("line %d: splash T FILE: T 0..%u ms, then a file name\n", lineno, SPLASH_MS - 1u);
+            if (end == a || *end || t < 0 || t >= (long)SPLASH_ANIM_MS || !b[0]) {
+                printf("line %d: splash T FILE: T 0..%u ms, then a file name\n", lineno, SPLASH_ANIM_MS - 1u);
                 return 2;
             }
             memcpy(keep, fb, sizeof fb);

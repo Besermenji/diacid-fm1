@@ -4,11 +4,13 @@
  * (gunmetal -> acid), then an H+ (cyan) lifts off each end. Pure drawing: splash_frame(t_ms) draws what
  * the screen shows t_ms after the splash began, from nothing but t_ms. No state, no new global, no heap;
  * the strip is gfx.c's cv_px. Colours are the DIACID tokens directly (diacid_theme.h): boot runs before the
- * project's theme is read. Frames fall every SPLASH_STEP_MS inside SPLASH_MS (main_fm1.c's loop). */
-#define SPLASH_MS 300u                      /* the wait before ui_init, as it has always been */
+ * project's theme is read. Frames fall every SPLASH_STEP_MS inside SPLASH_ANIM_MS (main_fm1.c's loop); the
+ * finished frame then stays on to SPLASH_MS, so the wordmark can be read. */
+#define SPLASH_ANIM_MS 300u                 /* the animation: frames 0, 30 .. 270 */
+#define SPLASH_MS 1500u                     /* the wait before ui_init: the animation, then its last frame held */
 #define SPLASH_STEP_MS 30u                  /* one frame: 10 in the 300 ms */
 #define SPL_PULSE_MS 150u                   /* the pulse crosses the chain */
-#define SPL_LIFT_MS 120u                    /* then the H+ lift off (done at frame 270; it stays to the 300 ms end) */
+#define SPL_LIFT_MS 120u                    /* then the H+ lift off (done at frame 270; it stays to the end, SPLASH_MS) */
 #define SPL_Y0 120u                         /* the strip's screen row: under the wordmark (rows 96-119) */
 #define SPL_H 56u                           /* and above the crash notice (rows 176-) */
 #define SPL_SUB_Y 220u                      /* the parts line, below the crash notice (rows 176-211) */
@@ -99,9 +101,10 @@ static void splash_frame(uint32_t t_ms)
         uint32_t lo = (j - 1u) * 256u, w = hp > lo ? hp - lo : 0u;
         cc[j] = spl_mix(DI_GUNMETAL, DI_ACID, w > 256u ? 256u : w);
     }
-    if (!t_ms)
+    if (!t_ms) {                                                                    /* the two text lines: frame 0 only */
         draw_text_box(0, 96, 240, &FONT_M, "DIACID", DI_ACID, 1);
         draw_text_box(0, SPL_SUB_Y, 240, &FONT_S, "303 303 STAB SUB PAD", DI_ASH, 1);   /* as before, now below the formula */
+    }
     cv_begin(240, SPL_H, C_BLACK);
     for (s = 0; s < 2u; s++)
         spl_half(s, t_ms, hp, cc);
