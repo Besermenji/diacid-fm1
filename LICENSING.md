@@ -61,6 +61,8 @@ permission concerns those assets only, so it is not needed here.
 | --- | --- | --- |
 | Barlow Semi Condensed (The Barlow Project Authors), the default UI face | SIL OFL 1.1 | `assets/fonts/BarlowSemiCondensed-*.ttf`, `assets/fonts/Barlow-OFL.txt` |
 | Terminus (Dimitar Toshkov Zhekov), the `terminus` font set | SIL OFL 1.1 | `assets/fonts/ter-u*.bdf`, `assets/fonts/Terminus-LICENSE.txt` |
+| The emulator page's own voice ("This page's voice"), copied into `emu/reader/` of the site at build time by `web/emu/build.sh` from a checkout of [fm1-reader](https://github.com/charlesvestal/fm1-reader) beside this one (nothing of it is in this tree, except `web/emu/words.js`, a copy of its `web/words.js`): `tts.js`, `tts_worker.js`, `words.js`, Copyright (c) 2026 Charles Vestal | MIT | `web/emu/words.js`; the site's `emu/reader/` |
+| The same voice's speech engine, `espeak/espeak.js` and `espeak.wasm`: [eSpeak NG](https://github.com/espeak-ng/espeak-ng) compiled to WebAssembly (English only) by fm1-reader, from espeak-ng commit `688cb60368d6e0998f3632af8d1c3c2ad4191fc2` plus fm1-reader's `tts_wrap.c`; its source and build script are in fm1-reader (`web/espeak/README.md`, `tools/build_espeak_web.sh`) | GPL-3.0-or-later (compatible with Diacid's GPL-3.0-only) | the site's `emu/reader/espeak/`, with fm1-reader's copy of the licence text |
 | JieLi AC79 SDK: `uboot.boot`, `cfg_tool.bin`, `eq_cfg_hw.bin` are read from your SDK checkout at build time and placed in every package (the SDK has no NOTICE file); no SDK files are in this tree | Apache-2.0 (the licence text goes with the release) | <https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK> |
 
 ## Trademarks
