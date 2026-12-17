@@ -1,0 +1,602 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Diacid's backup in the browser: tools/x0x_backup.py's backup and restore over Web MIDI (SysEx), on the protocol of
+     firmware/src/backup.c (after Polly's backup page). The part between the "backup protocol" markers is what
+     tests/host/backup_page_test.mjs runs against a simulated Diacid and against a transcript of tools/x0x_backup.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Back up · Diacid</title>
+<meta name="description" content="Save the project on an FM-1 running Diacid to a file, and load it back later. It works in Chrome or Edge.">
+<style>
+  /* SPDX-License-Identifier: GPL-3.0-only */
+/* The DIACID colours for every page. tools/make_pages.py inlines this file at the marker a page's <style> has
+ * (the word DIACID in a comment), and tools/manual_html.py puts it first in the manual's CSS, so a page defines
+ * no colours of its own.
+ *
+ * --di-*  the palette, the same hex values as firmware/src/diacid_theme.h (the screen's), plus three for the
+ *         light page: paper, white and mist.
+ * roles   what the pages use: --ground --card --rule --edge --ink --muted --accent --link --focus --focus-halo --bad.
+ *         --rule is the quiet divider (gunmetal: decoration only); --edge is a border that marks a control or
+ *         frames a picture, and is >= 3:1 on the ground and the card.
+ * device  the same in both modes, because they sit on the emulator's drawn FM-1, which keeps its own dark colours:
+ *         --lamp (a lit button or key, a held one's ring, the Switch on button), --lamp-dim (a dim key), --lamp-ink
+ *         (text on a lamp), --latch (a button held down with Shift), --scrim (over the FM-1 until it is switched on).
+ * parts   --part-303a --part-303b --part-stab --part-sub --part-pad: the manual's part swatches, on every theme.
+ *
+ * Dark first. Light mode (prefers-color-scheme: light, or data-theme="light") is gunmetal ink on paper; acid
+ * stays the focus ring, on a gunmetal halo, because acid on paper is 1.1:1. Text pairs are >= 4.5:1 in both
+ * modes (see the table in the pull request for #54). Fonts are the pages' own. */
+:root {
+  --di-void: #050607; --di-gunmetal: #141A1E; --di-slate: #4A545C; --di-ash: #9AA3AA; --di-acid-dim: #7FB81E;
+  --di-acid: #B8FF2C; --di-cyan: #00F0C8; --di-amber: #FF9500; --di-crimson: #FF3B30;
+  --di-paper: #F4F5F6; --di-white: #FFFFFF; --di-mist: #D9DDE1;
+  --ground: var(--di-void); --card: var(--di-gunmetal); --rule: var(--di-gunmetal); --edge: var(--di-ash);
+  --ink: var(--di-paper); --muted: var(--di-ash); --accent: var(--di-acid); --link: var(--di-cyan);
+  --focus: var(--di-acid); --focus-halo: transparent; --bad: var(--di-crimson);
+  --lamp: var(--di-acid); --lamp-dim: var(--di-acid-dim); --lamp-ink: var(--di-void); --latch: var(--di-cyan);
+  --scrim: color-mix(in srgb, var(--di-void) 55%, transparent);
+  --part-303a: #4FAE3A; --part-303b: #2E9BD6; --part-stab: #D94FA6; --part-sub: #8A5CD6; --part-pad: #B8860B;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --ground: var(--di-paper); --card: var(--di-white); --rule: var(--di-mist); --edge: var(--di-slate);
+    --ink: var(--di-gunmetal); --muted: var(--di-slate); --accent: var(--di-gunmetal); --link: var(--di-gunmetal);
+    --focus: var(--di-acid); --focus-halo: var(--di-gunmetal); --bad: var(--di-crimson);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --ground: var(--di-paper); --card: var(--di-white); --rule: var(--di-mist); --edge: var(--di-slate);
+  --ink: var(--di-gunmetal); --muted: var(--di-slate); --accent: var(--di-gunmetal); --link: var(--di-gunmetal);
+  --focus: var(--di-acid); --focus-halo: var(--di-gunmetal); --bad: var(--di-crimson);
+  color-scheme: light;
+}
+:focus-visible { box-shadow: 0 0 0 4px var(--focus-halo); }
+  body { margin: 0; background: var(--ground); color: var(--ink);
+         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding-inline: 16px; padding-block: 48px; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0 0 16px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+  p { margin: 0 0 16px; }
+  .small { color: var(--muted); font-size: 13px; }
+  button, label.pick { font: inherit; font-size: 14px; background: var(--accent); color: var(--ground); border: 1px solid var(--accent);
+                       border-radius: 8px; padding: 5px 16px; cursor: pointer; display: inline-block; line-height: 1.6; }
+  label.pick { background: none; color: var(--ink); border-color: var(--edge); }
+  label.pick:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 4px var(--focus-halo); }
+  label.pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  button:disabled { opacity: .3; cursor: default; }
+  section { border-top: 1px solid var(--rule); padding: 20px 0 4px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 16px; }
+  #statusBox { background: var(--card); border-left: 3px solid var(--rule); border-radius: 0 8px 8px 0; padding: 8px 16px 8px 13px; margin: 0 0 20px; min-height: 2.2em; font-size: 15px; }
+  #statusBox.ask { border-left-color: var(--accent); }
+  #statusBox.err { border-left-color: var(--bad); }
+  #statusBox p { margin: 0; }
+  progress { width: 100%; height: 10px; margin: 0 0 20px; display: block; appearance: none; -webkit-appearance: none; border: 1px solid var(--edge); border-radius: 5px;
+             overflow: hidden; background: var(--ground); color: var(--accent); }
+  progress::-webkit-progress-bar { background: var(--ground); border-radius: 4px; }
+  progress::-webkit-progress-value { background: var(--accent); border-radius: 4px; }
+  progress::-moz-progress-bar { background: var(--accent); border-radius: 4px; }
+  /* crimson only on failure: the status box says err */
+  #statusBox.err ~ progress::-webkit-progress-value { background: var(--bad); }
+  #statusBox.err ~ progress::-moz-progress-bar { background: var(--bad); }
+  progress[hidden] { display: none; }
+  ul.small { padding-left: 18px; margin: 24px 0 0; }
+  ul.small li { margin: 0 0 6px; }
+  kbd { font: inherit; font-weight: 600; font-size: .9em; background: var(--ground); border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+  .home { display: inline-block; font-weight: 700; letter-spacing: .03em; color: var(--muted); text-decoration: none; margin: 0 0 12px; }
+  .home:hover, .home:focus-visible { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  label.pick { position: relative; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="../">Diacid</a>
+  <h1>Back up your project</h1>
+  <p>Save the project on your FM-1 to a file on this computer, and load it back later. Keep as many projects as you
+    like this way, and keep your songs safe while you try other firmware.</p>
+  <p class="small">Connect the FM-1 by USB with Diacid running, and use Chrome or Edge. There is nothing to install.</p>
+
+  <div id="statusBox"><p id="status" role="status">Plug in the FM-1 running Diacid.</p><p id="alert" role="alert"></p></div>
+  <progress id="bar" max="100" value="0" hidden aria-label="Progress"></progress>
+
+  <section aria-labelledby="bh">
+    <h2 id="bh">Back up</h2>
+    <p>This saves the project to an <b>.x0b</b> file: the sounds, all 32 patterns, the song, the knob motion, the tempo
+      and the settings. Diacid can keep playing. If you have changes that aren't saved yet, stop Diacid first so they go in
+      the file too.</p>
+    <div class="bar"><button id="backup" type="button">Back up</button></div>
+  </section>
+
+  <section aria-labelledby="rh">
+    <h2 id="rh">Restore</h2>
+    <p>This puts a backup back on Diacid, and it <b>replaces the project</b> there. Stop Diacid first. Diacid checks the whole
+      file before anything changes. Then its screen asks <b>RESTORE FROM USB?</b> Press <kbd>SEL</kbd> on the FM-1 to
+      restore, or <kbd>HOME</kbd> to keep what you have.</p>
+    <div class="bar">
+      <label class="pick">Choose a backup&hellip;<input type="file" id="file" accept=".x0b"></label>
+      <button id="restore" type="button" disabled>Restore</button>
+    </div>
+    <p id="fileInfo" hidden></p>
+  </section>
+
+  <ul class="small">
+    <li>A cut cable or a damaged file changes nothing. Even a power cut while Diacid writes leaves either the old project
+      or the new one, never a mix.</li>
+    <li>A backup restores only into a firmware with the same data format. One made on 1.4 goes back into 1.4.x only,
+      and one made on 1.5 or later goes into 1.5 and later. A backup made by X0X 1.3 or earlier doesn't restore.</li>
+    <li>The browser asks once for permission to use MIDI with SysEx. Allow it, and close other apps that use the
+      FM-1's MIDI first.</li>
+    <li>You can also back up from a terminal. Run <code>python3 tools/x0x_backup.py</code> in Diacid's repository. It does
+      the same, and makes the same files.</li>
+  </ul>
+  <p class="small" style="margin-top:32px">Diacid is GPL-3.0, based on X0X by Charles Vestal, modified by Besermenji, and built on Felucca by Hügelton Instruments.
+    <a href="https://github.com/Besermenji/diacid-fm1">github.com/Besermenji/diacid-fm1</a></p>
+</main>
+<script>
+"use strict";
+// --- backup protocol: begin (tools/x0x_backup.py, firmware/src/backup.c; tested by tests/host/backup_page_test.mjs)
+const PB = (() => {
+  const HS_QUERY = [0xF0, 0x00, 0x32, 0x45, 0x00, 0x00, 0x00, 0x40, 0x7F, 0xF7];   // fm1_install.py / fm1ota.js
+  // the one with the body 01: the whole identity (HS_QUERY gets NAME_ and three digits, M-UPGRADE 3.11's limit)
+  const HS_FULL = [0xF0, 0x00, 0x32, 0x45, 0x08, 0x00, 0x00, 0x40, 0x00, 0x7E, 0x01, 0xF7];
+  const RS_REQ = 0x41, BU_REQ = 0x42, BU_END = 0x43;
+  const OK_ADDR = 0xC0000000, ASK_ADDR = 0xC1000000, FAIL_ADDR = 0xCF000000;
+  const MAGIC = [0x32, 0x58, 0x30, 0x42], VERSION = 1, NOBJ = 6, HEAD = 16, REC = 8, PAYLOAD_MAX = 3840, MAXDATA = 512;   // "2X0B"
+  const OBJ_IDS = [0, 1, 2, 3, 5, 6];       // OBJ_SET, OBJ_SOUND, OBJ_PAT0, OBJ_PAT1, OBJ_SONG, OBJ_MOTION (not OBJ_PANEL)
+  const PLAYING = 10, DECLINED = 11;
+  const X0X = "FM-1_8", STOCK = "FM-1_9";                          // our build's package identity; X0X's own releases
+  const PROJ_MAGIC = 0x50305832, SET_FORMAT = 1;                   // the settings object's head (x0x.h), "2X0P"
+  // the first release of each data format (x0x.h DATA_FORMAT), oldest first: as tools/x0x_backup.py's
+  const DATA_FORMATS = [[[1, 4, 0], 1], [[1, 5, 0], 2]];
+  const DELAY = { poll: 500, idle: 10000, ask: 75000, first: 3000, hs: 1000, hsFull: 600 };   // ms, as x0x_backup.py
+  const ERRORS = {
+    1: "the file's size", 2: "the transfer (a piece of the file did not arrive)", 3: "the file's head",
+    4: "a part's header", 5: "a part's check (a byte changed on the way)", 6: "the whole file's check",
+    7: "erasing the FM-1's memory", 8: "writing the FM-1's memory", 9: "reading back what was written",
+    10: "Diacid is playing", 11: "HOME was pressed on the FM-1",
+    12: "writing the last step (Diacid finishes it when it's switched on again)",
+  };
+
+  function fail(code, msg) { const e = new Error(msg); e.code = code; return e; }
+
+  function pack7(data) {
+    const out = []; let acc = 0, nb = 0;
+    for (const b of data) { acc |= b << nb; nb += 8; while (nb >= 7) { out.push(acc & 0x7F); acc >>>= 7; nb -= 7; } }
+    if (nb) out.push(acc & 0x7F);
+    return out;
+  }
+  function unpack7(s) {
+    const out = []; let acc = 0, nb = 0;
+    for (const b of s) { acc |= (b & 0x7F) << nb; nb += 7; while (nb >= 8) { out.push(acc & 0xFF); acc >>>= 8; nb -= 8; } }
+    return out;
+  }
+  const CRC_T = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(bytes, start = 0, end = bytes.length) {          // zlib's
+    let c = 0xFFFFFFFF;
+    for (let i = start; i < end; i++) c = CRC_T[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  const u16 = (b, o) => b[o] | b[o + 1] << 8;
+  const u32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+  const le32 = (v) => [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF];
+
+  // a host message in the update's framing (ota.c ota_take)
+  function frame(cmd, body) {
+    const n = body.length; let s = 0;
+    for (const b of body) s += b;
+    return [0xF0, ...pack7([0x00, 0x59, cmd, n & 0xFF, (n >> 8) & 0xFF, 0, ...body, ~s & 0xFF]), 0xF7];
+  }
+  // a device message -> {cmd, body} or null
+  function parseFrame(pkt) {
+    if (pkt.length < 2 || pkt[0] !== 0xF0 || pkt[pkt.length - 1] !== 0xF7) return null;
+    const u = unpack7(pkt.slice(1, -1));
+    if (u.length < 7 || u[0] !== 0 || u[1] !== 0x59) return null;
+    const n = u[3] | u[4] << 8 | u[5] << 16;
+    if (n + 7 !== u.length) return null;
+    let s = 0;
+    for (let i = 6; i < 6 + n; i++) s += u[i];
+    if ((~s & 0xFF) !== u[6 + n]) return null;
+    return { cmd: u[2], body: u.slice(6, 6 + n) };
+  }
+  // the answer to a read request (fm1_install.py response)
+  function response(addr, data, fl = 0) {
+    const n = data.length;
+    const body = [0x00, 0x59, 0x30, (n + 8) & 0xFF, ((n + 8) >> 8) & 0xFF, 0, fl, ...le32(addr), n & 0xFF, (n >> 8) & 0xFF, 0, ...data];
+    let s = 0;
+    for (let i = 6; i < body.length; i++) s += body[i];
+    body.push(~s & 0xFF);
+    return [0xF0, ...pack7(body), 0xF7];
+  }
+  function parseRequest(pkt) {
+    if (pkt.length < 2 || pkt[0] !== 0xF0 || pkt[pkt.length - 1] !== 0xF7) return null;
+    const u = unpack7(pkt.slice(1, -1));
+    if (u.length !== 15 || u[0] !== 0 || u[1] !== 0x59 || u[2] !== 0x30) return null;
+    let s = 0;
+    for (let i = 6; i < 14; i++) s += u[i];
+    if ((~s & 0xFF) !== u[14]) return null;
+    return { fl: u[6], addr: u32(u, 7), len: u[11] | u[12] << 8 | u[13] << 16 };
+  }
+  function parseIdentity(pkt) {
+    if (pkt.length < 2 || pkt[0] !== 0xF0 || pkt[pkt.length - 1] !== 0xF7) return null;
+    const d = unpack7(pkt.slice(1, -1));
+    if (d.length !== 34 || d[0] !== 0 || d[1] !== 0x59 || d[2] !== 0x11) return null;
+    const z = d.indexOf(0, 6);                   // the text up to its first zero (bytes after it may carry data)
+    const txt = String.fromCharCode(...d.slice(6, z < 0 || z > 33 ? 33 : z));
+    return /^[^_]+_\d+$/.test(txt) ? txt : null;
+  }
+
+  // a backup file checked whole -> {flags, objs: [{obj, data}]}; throws (code "file") with what is wrong in plain words
+  function parse(image) {
+    const bad = (m) => fail("file", m);
+    if (image.length >= 4 && [0x50, 0x4C, 0x59, 0x42].every((b, i) => image[i] === b)) throw bad("This is a Polly backup, not a Diacid one.");
+    if (image.length < HEAD + NOBJ * REC + 4) throw bad("This file is too short to be a Diacid backup.");
+    if (MAGIC.some((b, i) => image[i] !== b)) throw bad("This file is not a Diacid backup.");
+    const ver = u16(image, 4), n = u16(image, 6), flags = u32(image, 8);
+    if (ver !== VERSION || n !== NOBJ) {
+      throw bad(`This is a backup from another version of Diacid (version ${ver}). This Diacid can't restore it.` +
+                (ver > VERSION ? " Update Diacid first." : ""));
+    }
+    if (u32(image, 12) !== crc32(image, 0, 12)) throw bad("This backup is damaged (its head).");
+    const objs = []; let pos = HEAD;
+    for (const want of OBJ_IDS) {
+      if (pos + REC > image.length) throw bad("This backup is cut short.");
+      const obj = u16(image, pos), ln = u16(image, pos + 2), crc = u32(image, pos + 4);
+      pos += REC;
+      if (obj !== want || ln > PAYLOAD_MAX || pos + ln + 4 > image.length) throw bad(`This backup is damaged (${nameOf(want)}).`);
+      if (crc32(image, pos, pos + ln) !== crc) throw bad(`This backup is damaged (${nameOf(want)}: a byte changed).`);
+      objs.push({ obj, data: image.subarray(pos, pos + ln) });
+      pos += ln;
+    }
+    if (pos + 4 !== image.length || u32(image, pos) !== crc32(image, 0, pos)) throw bad("This backup is damaged (the whole file's check).");
+    return { flags, objs };
+  }
+  function nameOf(obj) { return ["the settings", "the sound", "patterns 1", "patterns 2", "", "the song", "the motion"][obj] || `part ${obj}`; }
+  function summary(objs) {
+    const has = (o) => objs.some((x) => x.obj === o && x.data.length);
+    const total = objs.reduce((a, o) => a + o.data.length, 0);
+    const parts = [has(0) && "the settings", has(1) && "the sound", has(2) && "the patterns, song and knob motion"].filter(Boolean);
+    return `${parts.length ? parts.join(", ") : "an empty project"} (${total.toLocaleString("en")} bytes)`;
+  }
+
+  // FM-1_8XXYYZZ -> [X, Y, Z]; null for a dev build or anything else
+  function versionOf(id) {
+    const m = /^FM-1_8(\d\d)(\d\d)(\d\d)$/.exec(id);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+  }
+  const vtext = (v) => `${v[0]}.${v[1]}` + (v[2] ? `.${v[2]}` : "");
+  const before = (a, b) => (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) < 0;
+  const formatOf = (v) => DATA_FORMATS.reduce((have, [first, f]) => (before(v, first) ? have : f), null);
+  // the releases that read data format fmt, in words; null if this page doesn't know it
+  function releases(fmt) {
+    const i = DATA_FORMATS.findIndex((d) => d[1] === fmt);
+    if (i < 0) return null;
+    const first = DATA_FORMATS[i][0], next = DATA_FORMATS[i + 1] && DATA_FORMATS[i + 1][0];
+    if (!next) return `${vtext(first)} and later`;
+    if (next[0] === first[0] && next[1] === first[1] + 1) return `${first[0]}.${first[1]}.x only`;
+    return `${vtext(first)} up to, not including, ${vtext(next)}`;
+  }
+  // the format words of the sound's and the stream's objects (each payload starts with its own), sorted
+  const dataFormats = (objs) => [...new Set(objs.filter((x) => x.obj !== 0 && x.data.length)
+    .map((x) => (x.data.length >= 4 ? u32(x.data, 0) : 0)))].sort((a, b) => a - b);
+  function settingsOk(objs) {                                      // absent, or this build's
+    const d = (objs.find((x) => x.obj === 0) || { data: [] }).data;
+    return !d.length || (d.length >= 8 && u32(d, 0) === SET_FORMAT && u32(d, 4) === PROJ_MAGIC);
+  }
+  // why no firmware of ours takes this backup, or null
+  function unusable(objs) {
+    if (!settingsOk(objs)) return "Its settings are in another format, so it doesn't restore into this build.";
+    const f = dataFormats(objs);
+    if (f.length > 1) return `It mixes data formats (${f.join(", ")}), so it doesn't restore.`;
+    if (f.length && !releases(f[0])) return `It's in data format ${f[0]}, which this page doesn't know.`;
+    return null;
+  }
+  function describe(objs) {                                        // what it restores into
+    const why = unusable(objs);
+    if (why) return why;
+    const f = dataFormats(objs);
+    if (!f.length) return `No sounds or patterns in it. It restores into Diacid ${vtext(DATA_FORMATS[0][0])} and later.`;
+    return `Data format ${f[0]}: it restores into Diacid ${releases(f[0])}.`;
+  }
+  // why this backup doesn't go into the FM-1 that says it is id, or null
+  function whyNot(objs, id) {
+    const v = versionOf(id);
+    if (!v) return `The FM-1 runs a dev build (${id}), whose data format isn't known. Install a release first.`;
+    const why = unusable(objs);
+    if (why) return why;
+    const f = dataFormats(objs);
+    if (f.length && f[0] !== formatOf(v)) {
+      return `The backup is in data format ${f[0]} (it restores into Diacid ${releases(f[0])}), but the FM-1 runs ` +
+             `${vtext(v)}, data format ${formatOf(v)}.`;
+    }
+    return null;
+  }
+
+  // send a handshake -> the identity answered, null (no answer in ms), false (the send failed)
+  async function ask(link, query, ms) {
+    if (!link.send(query)) return false;
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      const p = await link.read(end - Date.now());
+      if (!p) break;
+      const id = parseIdentity(p);
+      if (id) return id;
+    }
+    return null;
+  }
+  // the identity (fm1ota.js handshake): HS_QUERY, then HS_FULL when the answer is NAME_ and three digits; the plain
+  // answer when nothing answers HS_FULL (M-VAVE's, an older build)
+  async function handshake(link, tries = 2) {
+    link.drain();
+    for (let t = 0; t < tries; t++) {
+      const id = await ask(link, HS_QUERY, DELAY.hs);
+      if (id === false) return null;
+      if (id === null) continue;
+      if (/^ota-/i.test(id) || !/^[^_]+_\d{3}$/.test(id)) return id;
+      const full = await ask(link, HS_FULL, DELAY.hsFull);
+      return full && full.split("_")[0] === id.split("_")[0] && full.startsWith(id) ? full : id;
+    }
+    return null;
+  }
+
+  // the first MIDI port pair that answers as an FM-1 (ports named Diacid first, then X0X's: the name of the earlier builds); a Link from makeLink(input, output)
+  async function find(access, makeLink) {
+    const ins = [...access.inputs.values()].filter((p) => p.state !== "disconnected" &&
+      /diacid|x0x|fm-1|felucca|composite|sinco|usb-midi/i.test(p.name || ""));             // never probe other gear
+    const rank = (p) => (/diacid/i.test(p.name) ? 2 : /x0x/i.test(p.name) ? 1 : 0);
+    ins.sort((a, b) => rank(b) - rank(a));
+    const outs = [...access.outputs.values()];
+    const base = (s) => (s || "").replace(/\s+\d+$/, "");
+    let other = null;
+    for (const input of ins) {
+      const same = outs.filter((o) => base(o.name) === base(input.name));
+      const output = outs.find((o) => o.name === input.name) || (same.length === 1 ? same[0] : null) || (outs.length === 1 ? outs[0] : null);
+      if (!output) continue;
+      try { await input.open(); await output.open(); } catch (_) { continue; }
+      const link = makeLink(input, output);
+      const id = await handshake(link);
+      const v = id && versionOf(id);
+      if (id && id.startsWith(X0X) && (!v || formatOf(v))) return { link, id, name: input.name };
+      if (id) other = other || id;
+      link.close();
+    }
+    if (other && other.startsWith(STOCK)) throw fail("model", `The FM-1 runs X0X's own release (${other}). This page is for our build: use X0X's own backup page for it.`);
+    if (other && versionOf(other)) throw fail("model", `The FM-1 runs Diacid ${vtext(versionOf(other))}, whose backups are another format. This page needs ${vtext(DATA_FORMATS[0][0])} or later.`);
+    if (other) throw fail("model", `The FM-1 runs other firmware (${other}), not Diacid. Install Diacid first.`);
+    throw fail("notfound", "Diacid not found. Plug the FM-1 in with a USB data cable, close other apps that use its MIDI, and try again.");
+  }
+
+  // the device's backup frames until its end frame -> {image, flags} (checked)
+  async function backup(link, onProgress = () => {}) {
+    link.drain();
+    link.send(frame(BU_REQ, MAGIC));
+    const got = []; let last = Date.now(), first = true;
+    for (;;) {
+      const pkt = await link.read(DELAY.poll);
+      if (!pkt) {
+        if (link.lost) throw fail("lost", "The FM-1 was disconnected. Plug it in and press Back up again.");
+        if (Date.now() - last > (first ? DELAY.first : DELAY.idle)) {
+          throw fail("stopped", first ? "Diacid didn't answer. If it's an older Diacid without backup, update it on the Install page."
+                                      : "Diacid stopped sending. Press Back up again.");
+        }
+        continue;
+      }
+      const f = parseFrame(pkt);
+      if (!f) continue;
+      last = Date.now();
+      if (f.cmd === BU_REQ && f.body.length >= 4) {
+        first = false;
+        if (u32(f.body, 0) !== got.length) throw fail("lost", "A piece of the backup went missing on the way. Press Back up again.");
+        for (let i = 4; i < f.body.length; i++) got.push(f.body[i]);
+        onProgress(got.length);
+      } else if (f.cmd === BU_END && f.body.length >= 10) {
+        const n = u32(f.body, 0), crc = u32(f.body, 4), status = f.body[8], flags = f.body[9];
+        if (status) throw fail("flash", `Diacid could not read its memory (status ${status}). Try again.`);
+        const image = Uint8Array.from(got);
+        if (n !== image.length || crc !== crc32(image)) throw fail("lost", "The backup arrived damaged. Press Back up again.");
+        try { parse(image); } catch (e) { throw fail("lost", `The backup arrived damaged (${e.message}). Press Back up again.`); }
+        return { image, flags };
+      }
+    }
+  }
+
+  // send a checked backup image to the FM-1 find() gave: answer Diacid's reads until it reports -> 0 restored, else its
+  // code (PLAYING, DECLINED, ...)
+  async function restore(dev, image, onEvent = () => {}) {
+    const { link, id } = dev;
+    const why = whyNot(parse(image).objs, id);                     // never send a bad one, or another data format's
+    if (why) throw fail("file", `${why} Nothing was sent.`);
+    link.drain();
+    link.send(frame(RS_REQ, [...le32(image.length), ...le32(crc32(image))]));
+    let last = Date.now(), idle = DELAY.first, asked = 0;
+    for (;;) {
+      const pkt = await link.read(DELAY.poll);
+      if (!pkt) {
+        if (link.lost) throw fail("lost", "The FM-1 was disconnected. Nothing changed, unless Diacid said RESTORED FROM USB.");
+        if (Date.now() - last > idle) {
+          throw fail("stopped", asked ? "Diacid stopped asking for the file. Nothing changed."
+                                      : "Diacid didn't answer. If it's an older Diacid without restore, update it on the Install page.");
+        }
+        continue;
+      }
+      const r = parseRequest(pkt);
+      if (!r) continue;
+      last = Date.now(); idle = DELAY.idle; asked++;
+      const top = (r.addr & 0xFF000000) >>> 0;
+      if (top === OK_ADDR || top === FAIL_ADDR || top === ASK_ADDR) {
+        link.send(response(r.addr, [0x73, 0x75, 0x63, 0x63, 0x65, 0x73, 0x73, 0], r.fl));   // "success\0"
+        if (r.addr === ASK_ADDR) { idle = DELAY.ask; onEvent("ask"); continue; }
+        return r.addr === OK_ADDR ? 0 : (r.addr & 0xFFFF) || 99;
+      }
+      if (r.len > MAXDATA || r.addr >= image.length) throw fail("badreq", `Diacid asked for a part outside the file (${r.addr.toString(16)}+${r.len}). Nothing changed.`);
+      const data = Array.from(image.subarray(r.addr, r.addr + r.len));
+      while (data.length < r.len) data.push(0);
+      if (!link.send(response(r.addr, data, r.fl))) throw fail("lost", "The FM-1 was disconnected. Nothing changed.");
+      onEvent("progress", Math.min(r.addr + r.len, image.length) * 100 / image.length);
+    }
+  }
+
+  return { HS_QUERY, HS_FULL, RS_REQ, BU_REQ, BU_END, OK_ADDR, ASK_ADDR, FAIL_ADDR, MAGIC, VERSION, NOBJ, PLAYING, DECLINED, X0X, DELAY, ERRORS,
+           versionOf, dataFormats, settingsOk, unusable, describe, whyNot,
+           pack7, unpack7, crc32, frame, parseFrame, response, parseRequest, parseIdentity, parse, summary, find, backup, restore };
+})();
+// --- backup protocol: end
+
+// one MIDI in/out pair with a SysEx queue (as fm1ota.js)
+class Link {
+  constructor(input, output) {
+    this.input = input; this.output = output; this.q = []; this.waiter = null;
+    input.onmidimessage = (ev) => {
+      if (ev.data[0] !== 0xF0) return;
+      this.q.push(Array.from(ev.data));
+      if (this.waiter) { const w = this.waiter; this.waiter = null; w(); }
+    };
+  }
+  get lost() { return this.input.state === "disconnected" || this.output.state === "disconnected"; }
+  send(bytes) { try { this.output.send(bytes); return true; } catch (_) { return false; } }
+  drain() { this.q.length = 0; }
+  async read(ms) {
+    if (!this.q.length) {
+      let tm;
+      await Promise.race([new Promise((r) => { this.waiter = r; }), new Promise((r) => { tm = setTimeout(r, Math.max(ms, 0)); })]);
+      clearTimeout(tm);
+      this.waiter = null;
+    }
+    return this.q.shift() || null;
+  }
+  close() { this.input.onmidimessage = null; }
+}
+
+const $ = (id) => document.getElementById(id);
+const bar = $("bar");
+let busy = false, picked = null;
+// the step in a status region (polite), a failure in an alert; progress at most every 2 s or 10 percent
+let shown = { key: "", at: 0, pct: -100 };
+function say(html, kind = "") {
+  $(kind === "err" ? "status" : "alert").innerHTML = "";
+  $(kind === "err" ? "alert" : "status").innerHTML = html;
+  $("statusBox").className = "status" + (kind ? " " + kind : "");
+  shown = { key: "", at: performance.now(), pct: -100 };
+}
+function sayPct(key, html, pct) {
+  const now = performance.now();
+  if (shown.key === key && now - shown.at < 2000 && pct - shown.pct < 10) return;
+  say(html);
+  shown = { key, at: now, pct };
+}
+function progress(v) { bar.hidden = v == null; if (v != null) bar.value = v; }
+function setBusy(on) {
+  busy = on;
+  $("backup").disabled = on;
+  $("restore").disabled = on || !picked;
+  $("file").disabled = on;
+}
+window.addEventListener("beforeunload", (e) => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
+
+let access = null;
+async function connect() {
+  if (!navigator.requestMIDIAccess) throw Object.assign(new Error("This browser has no Web MIDI. Open this page in Chrome or Edge."), { code: "nomidi" });
+  if (!access) {
+    try { access = await navigator.requestMIDIAccess({ sysex: true }); }
+    catch (_) { throw Object.assign(new Error("MIDI with SysEx was not allowed. Allow MIDI in the site settings (the address bar), then try again."), { code: "denied" }); }
+  }
+  say("Looking for Diacid&hellip;");
+  return PB.find(access, (i, o) => new Link(i, o));
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+$("backup").addEventListener("click", async () => {
+  if (busy) return;
+  setBusy(true);
+  let dev = null;
+  try {
+    dev = await connect();
+    say("Receiving the backup from Diacid&hellip;");
+    progress(0);
+    const { image, flags } = await PB.backup(dev.link, (n) => { sayPct("recv", `Receiving the backup: ${n.toLocaleString("en")} bytes`, 0); bar.removeAttribute("value"); });
+    const d = new Date(), pad = (v) => String(v).padStart(2, "0");
+    const name = `diacid-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.x0b`;
+    const url = URL.createObjectURL(new Blob([image], { type: "application/octet-stream" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    progress(null);
+    const { objs } = PB.parse(image);
+    const stale = PB.versionOf(dev.id) && PB.whyNot(objs, dev.id);   // after an update nothing has been saved since
+    say(`Done. <b>${esc(name)}</b> is in your downloads. It holds ${esc(PB.summary(objs))}. ${esc(PB.describe(objs))}` +
+        (flags & 1 ? "<br>Diacid was playing, so changes it hadn't saved yet aren't in it. To include them, stop Diacid and back up again." : "") +
+        (stale ? `<br>But this FM-1 can't take it back. ${esc(stale)} Press <kbd>SAVE</kbd> on the FM-1, then back up again.` : ""),
+        stale ? "err" : "");
+  } catch (e) {
+    progress(null);
+    say(esc(e.message), "err");
+  } finally {
+    if (dev) dev.link.close();
+    setBusy(false);
+  }
+});
+
+$("file").addEventListener("change", async (e) => {
+  picked = null;
+  const f = e.target.files && e.target.files[0];
+  const info = $("fileInfo");
+  info.hidden = true;
+  if (f) {
+    try {
+      const image = new Uint8Array(await f.arrayBuffer());
+      const { flags, objs } = PB.parse(image);
+      info.innerHTML = `<b>${esc(f.name)}</b>: ${esc(PB.summary(objs))}${flags & 1 ? ", taken while Diacid was playing" : ""}. ${esc(PB.describe(objs))}`;
+      info.hidden = false;
+      if (PB.unusable(objs)) say(`${esc(f.name)}: ${esc(PB.unusable(objs))}`, "err");
+      else {
+        picked = { image, name: f.name };
+        say("Ready to restore. Stop Diacid first, then press Restore.");
+      }
+    } catch (err) {
+      say(`${esc(f.name)}: ${esc(err.message)}`, "err");
+    }
+  }
+  setBusy(false);
+});
+
+$("restore").addEventListener("click", async () => {
+  if (busy || !picked) return;
+  if (!confirm(`Replace the project on Diacid with ${picked.name}?\n\nDiacid asks too, on its screen.`)) return;
+  setBusy(true);
+  let dev = null;
+  try {
+    dev = await connect();
+    say("Sending the backup to Diacid&hellip;");
+    progress(0);
+    const code = await PB.restore(dev, picked.image, (what, pct) => {
+      if (what === "progress") { sayPct("send", `Sending the backup: ${Math.floor(pct)} percent`, pct); progress(pct); }
+      if (what === "ask") {
+        progress(100);
+        say("Sent and checked. Diacid now asks <b>RESTORE FROM USB?</b> on the FM-1. Press <kbd>SEL</kbd> to restore, or <kbd>HOME</kbd> to keep what you have.", "ask");
+      }
+    });
+    progress(null);
+    if (code === 0) say("Done. Diacid restored the backup and loaded the project.");
+    else if (code === PB.PLAYING) say("<b>STOP FIRST.</b> Diacid is playing. Press <kbd>PLAY</kbd> on the FM-1 to stop it, then press Restore again. Nothing changed.", "err");
+    else if (code === PB.DECLINED) say("Not restored. Someone pressed <kbd>HOME</kbd> on the FM-1, or nobody answered within a minute. Nothing changed.", "err");
+    else say(`Not restored. There was a problem with ${esc(PB.ERRORS[code] || "code " + code)}.` + (code === 12 ? "" : " Nothing changed. Try again."), "err");
+  } catch (e) {
+    progress(null);
+    say(esc(e.message), "err");
+  } finally {
+    if (dev) dev.link.close();
+    setBusy(false);
+  }
+});
+</script>
+</body>
+</html>

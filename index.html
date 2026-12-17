@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diacid for the FM-1</title>
+<meta name="description" content="Diacid is firmware for the M-VAVE FM-1, with two 303s, a chord STAB and TB-3PO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* The DIACID colours for every page. tools/make_pages.py inlines this file at the marker a page's <style> has
+ * (the word DIACID in a comment), and tools/manual_html.py puts it first in the manual's CSS, so a page defines
+ * no colours of its own.
+ *
+ * --di-*  the palette, the same hex values as firmware/src/diacid_theme.h (the screen's), plus three for the
+ *         light page: paper, white and mist.
+ * roles   what the pages use: --ground --card --rule --edge --ink --muted --accent --link --focus --focus-halo --bad.
+ *         --rule is the quiet divider (gunmetal: decoration only); --edge is a border that marks a control or
+ *         frames a picture, and is >= 3:1 on the ground and the card.
+ * device  the same in both modes, because they sit on the emulator's drawn FM-1, which keeps its own dark colours:
+ *         --lamp (a lit button or key, a held one's ring, the Switch on button), --lamp-dim (a dim key), --lamp-ink
+ *         (text on a lamp), --latch (a button held down with Shift), --scrim (over the FM-1 until it is switched on).
+ * parts   --part-303a --part-303b --part-stab --part-sub --part-pad: the manual's part swatches, on every theme.
+ *
+ * Dark first. Light mode (prefers-color-scheme: light, or data-theme="light") is gunmetal ink on paper; acid
+ * stays the focus ring, on a gunmetal halo, because acid on paper is 1.1:1. Text pairs are >= 4.5:1 in both
+ * modes (see the table in the pull request for #54). Fonts are the pages' own. */
+:root {
+  --di-void: #050607; --di-gunmetal: #141A1E; --di-slate: #4A545C; --di-ash: #9AA3AA; --di-acid-dim: #7FB81E;
+  --di-acid: #B8FF2C; --di-cyan: #00F0C8; --di-amber: #FF9500; --di-crimson: #FF3B30;
+  --di-paper: #F4F5F6; --di-white: #FFFFFF; --di-mist: #D9DDE1;
+  --ground: var(--di-void); --card: var(--di-gunmetal); --rule: var(--di-gunmetal); --edge: var(--di-ash);
+  --ink: var(--di-paper); --muted: var(--di-ash); --accent: var(--di-acid); --link: var(--di-cyan);
+  --focus: var(--di-acid); --focus-halo: transparent; --bad: var(--di-crimson);
+  --lamp: var(--di-acid); --lamp-dim: var(--di-acid-dim); --lamp-ink: var(--di-void); --latch: var(--di-cyan);
+  --scrim: color-mix(in srgb, var(--di-void) 55%, transparent);
+  --part-303a: #4FAE3A; --part-303b: #2E9BD6; --part-stab: #D94FA6; --part-sub: #8A5CD6; --part-pad: #B8860B;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --ground: var(--di-paper); --card: var(--di-white); --rule: var(--di-mist); --edge: var(--di-slate);
+    --ink: var(--di-gunmetal); --muted: var(--di-slate); --accent: var(--di-gunmetal); --link: var(--di-gunmetal);
+    --focus: var(--di-acid); --focus-halo: var(--di-gunmetal); --bad: var(--di-crimson);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --ground: var(--di-paper); --card: var(--di-white); --rule: var(--di-mist); --edge: var(--di-slate);
+  --ink: var(--di-gunmetal); --muted: var(--di-slate); --accent: var(--di-gunmetal); --link: var(--di-gunmetal);
+  --focus: var(--di-acid); --focus-halo: var(--di-gunmetal); --bad: var(--di-crimson);
+  color-scheme: light;
+}
+:focus-visible { box-shadow: 0 0 0 4px var(--focus-halo); }
+body { background: var(--ground); color: var(--ink); margin: 0; padding-inline: 16px; padding-block: 48px 64px;
+       font: 400 17px/1.6 "Barlow", "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 40rem; margin: 0 auto; }
+h1 { font: 700 2.6rem/1.1 "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0 0 .4rem; }
+.lede { color: var(--muted); margin: 0 0 1.6rem; max-width: 34rem; }
+.status { border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 0 0 2rem; }
+.ways { display: grid; gap: 12px; margin: 0 0 2rem; }
+.ways a { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--rule);
+          border-radius: 10px; padding: 14px 18px; }
+.ways a:hover { border-color: var(--accent); }
+.ways a:focus-visible { border-color: var(--accent); outline: 2px solid var(--focus); outline-offset: 2px; }
+.ways strong { font: 600 1.25rem "Barlow Semi Condensed", "Barlow", sans-serif; color: var(--accent); display: block; }
+.ways span { color: var(--muted); font-size: .95rem; }
+p.small { color: var(--muted); font-size: .9rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#claude { margin: 0 0 2rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+#claude h2 { font: 600 1.45rem "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0 0 .5rem; }
+#claude p { margin: 0 0 .9rem; }
+.snippet { margin: 0 0 1rem; }
+pre { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 16px; margin: 0 0 .5rem; overflow-x: auto; line-height: 1.45; }
+pre:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+code { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .88em; }
+.prompts { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .5rem; }
+.prompts li { display: flex; flex-wrap: wrap; gap: .3rem .8rem; align-items: center; }
+.copy { font: inherit; font-size: .92rem; color: var(--ink); background: var(--card); border: 1px solid var(--edge);
+        border-radius: 8px; padding: .3em .8em; cursor: pointer; }
+.copy.done { border-color: var(--accent); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+<h1>Diacid</h1>
+<p class="lede">Diacid is firmware for the M-VAVE FM-1. It plays two 303s and a chord STAB, and TB-3PO writes their
+lines for you. Write patterns, arrange them into a song and record your knob moves.</p>
+<div class="status">Diacid installs and uninstalls the way Felucca does, and the installer can put M-VAVE's own firmware back. You
+install it at your own risk.</div>
+<nav class="ways" aria-label="Get Diacid">
+  <a href="emu/"><strong>Try it in the browser</strong><span>Listen right here, and play it with a mouse, a touch screen or the keyboard. It runs the same code as the FM-1, so you don't need one.</span></a>
+  <a href="install/"><strong>Install v1.10</strong><span>Connect your FM-1 by USB and install from Chrome or Edge. There's nothing to install on your computer.</span></a>
+  <a href="manual/"><strong>Manual</strong><span>Get started in ten steps, then read about everything else.</span></a>
+  <a href="backup/"><strong>Back up your project</strong><span>Save your project to a file and load it back later. You can keep as many as you like.</span></a>
+  <a href="https://charlesvestal.github.io/fm1-reader/"><strong>Screen reader</strong><span>Hear what the screen shows, in the page's own voice or through your own screen reader. FM-1 Screen Reader is Charles Vestal's.</span></a>
+  <a href="firmware/diacid-1.10.fwsc"><strong>Download diacid-1.10.fwsc</strong><span>For the command-line installer: <code>python3 tools/fm1_install.py diacid-1.10.fwsc</code></span></a>
+  <a href="firmware/notices/"><strong>Licences</strong><span>GPL-3.0 for Diacid, Apache-2.0 for the JieLi SDK files in the package, SIL OFL for the fonts: the texts and what each covers.</span></a>
+  <a href="https://github.com/Besermenji/diacid-fm1"><strong>Source</strong><span>On GitHub under GPL-3.0. Based on X0X by Charles Vestal, modified by Besermenji, and built on Felucca by Hügelton Instruments.</span></a>
+</nav>
+<section id="claude" aria-labelledby="claude-h">
+<h2 id="claude-h">Diacid and Claude Code</h2>
+<p>The repository has an MCP server, <code>x0x</code>, for <a href="https://claude.com/claude-code">Claude Code</a>. With it,
+Claude Code builds Diacid, runs it in the simulator, writes songs and plays them to you, and you don't need an FM-1 for any of
+that. With your FM-1 plugged into your Mac it also backs it up, flashes it and plays on it, and it asks you before each of those.</p>
+<p>Paste this in a terminal. It needs <code>git</code>, <code>python3</code> and Claude Code:</p>
+<div class="snippet"><pre tabindex="0"><code id="mcp-setup">git clone https://github.com/Besermenji/diacid-fm1.git diacid
+cd diacid
+printf '{"jsonrpc":"2.0","id":1,"method":"ping"}\n' | python3 tools/x0x_mcp.py
+claude</code></pre><button type="button" class="copy" data-copy="mcp-setup" aria-label="Copy the setup commands">Copy</button></div>
+<p>When <code>claude</code> starts, approve the server <code>x0x</code>. Then ask, for example:</p>
+<ul class="prompts"><li><code id="mcp-prompt-1">Write an acid line for 303A and play it</code> <button type="button" class="copy" data-copy="mcp-prompt-1" aria-label="Copy: Write an acid line for 303A and play it">Copy</button></li><li><code id="mcp-prompt-2">Make the FX darker</code> <button type="button" class="copy" data-copy="mcp-prompt-2" aria-label="Copy: Make the FX darker">Copy</button></li><li><code id="mcp-prompt-3">Back up my FM-1, then flash 1.7</code> <button type="button" class="copy" data-copy="mcp-prompt-3" aria-label="Copy: Back up my FM-1, then flash 1.7">Copy</button></li><li><code id="mcp-prompt-4">Jam with the TR-8S</code> <button type="button" class="copy" data-copy="mcp-prompt-4" aria-label="Copy: Jam with the TR-8S">Copy</button></li></ul>
+<p><a href="https://github.com/Besermenji/diacid-fm1/blob/main/docs/MCP.md">docs/MCP.md</a> has every tool, the setup for all your folders, and these four sessions call by call.</p>
+</section>
+<p class="small">To go back to the official firmware, use M-VAVE's own updater, M-UPGRADE, from
+<a href="https://www.m-vave.com/download">m-vave.com/download</a>. M-UPGRADE 3.11 finds v1.10 but not older
+versions. For those, use "Back to the stock firmware" in the installer. M-VAVE and FM-1 are trademarks of their owners.</p>
+</main>
+<p class="sr" id="copy-status" role="status"></p>
+<script>
+(function () {
+  var say = document.getElementById("copy-status");
+  function fallback(text) {
+    var t = document.createElement("textarea");
+    t.value = text;
+    t.setAttribute("readonly", "");
+    t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(t);
+    t.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(t);
+    return ok;
+  }
+  function done(btn, ok, target) {
+    var was = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", was);
+    if (!ok) {
+      var r = document.createRange();
+      r.selectNodeContents(target);
+      var s = getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    }
+    btn.textContent = ok ? "Copied" : "Select and copy";
+    btn.classList.toggle("done", ok);
+    if (say) say.textContent = ok ? "Copied to the clipboard." : "Could not copy: the text is selected, press Ctrl+C or Cmd+C.";
+    clearTimeout(btn.timer);
+    btn.timer = setTimeout(function () { btn.textContent = was; btn.classList.remove("done"); if (say) say.textContent = ""; }, 1500);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("button.copy"), function (btn) {
+    btn.addEventListener("click", function () {
+      var target = document.getElementById(btn.getAttribute("data-copy")), text = target.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(btn, true, target); },
+                                                 function () { done(btn, fallback(text), target); });
+      } else {
+        done(btn, fallback(text), target);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
