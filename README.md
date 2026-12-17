@@ -10,7 +10,7 @@
 > modified by Besermenji from 2026-11-27 (on X0X 1.3).** It plays two 303s, a chord STAB, a SUB and
 > a PAD (the STAB and the PAD also as 2-operator FM), and follows another box's Program Changes.
 > The USB name is "Diacid FM-1", and the firmware number starts with 8 instead of 9
-> (`./build.sh --release 1.9` gives `FM-1_8010900`). Back the project up with `tools/x0x_backup.py`
+> (`./build.sh --release 1.10` gives `FM-1_8011000`). Back the project up with `tools/x0x_backup.py`
 > (docs/MANUAL.md, "Back up your project"): X0X's own backup page refuses that number. Projects
 > saved by X0X 1.3 or earlier don't load. Bugs in Diacid go to
 > [this repository](https://github.com/Besermenji/diacid-fm1/issues), not to X0X's.
