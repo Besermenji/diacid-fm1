@@ -461,10 +461,18 @@ static void fm1_main(void)
     if ((fm1_in.buttons & 3u) == 3u)
         panel_setup();                              /* OCT- + OCT+ held at power-on */
     {   /* the boot screen (splash.c): its frames for SPLASH_ANIM_MS, then the finished frame stays on to
-         * SPLASH_MS (nothing is redrawn: it is the same picture), the WDT fed */
-        uint32_t t0 = fm1_ticks(), k = 0, ms;
+         * SPLASH_MS (nothing is redrawn: it is the same picture), the WDT fed. A button or key that goes down
+         * during it ends it at once (#77). What was held when it began (a bit leaves the mask when let go, so
+         * its next press counts) does not. The press is not taken here: ui_init starts with no buttons or keys
+         * down, so a press still held then reaches the UI as a press, once. */
+        uint32_t t0 = fm1_ticks(), k = 0, ms, held_b = plat_buttons(), held_k = plat_keys();
         while ((ms = (fm1_ticks() - t0) / (1000u * FM1_TICKS_PER_US)) < SPLASH_MS) {
+            uint32_t b = plat_buttons(), n = plat_keys(), pressed = (b & ~held_b) | (n & ~held_k);
             fm1_wdt_feed();
+            held_b &= b;
+            held_k &= n;
+            if (pressed)
+                break;
             if (k * SPLASH_STEP_MS < SPLASH_ANIM_MS && ms >= k * SPLASH_STEP_MS)
                 splash_frame(k++ * SPLASH_STEP_MS);
         }
