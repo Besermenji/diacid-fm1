@@ -195,3 +195,9 @@ GitHub Pages remains a separate publication step. Download the attested `.fwsc` 
 release into `build/`, then run `tools/publish_pages.sh VERSION`. This builds the landing page,
 web installer, manual and emulator with `tools/make_pages.py` and pushes the site, including
 that exact firmware package, to `gh-pages` at <https://besermenji.github.io/diacid-fm1/>.
+
+The emulator needs [Emscripten](https://emscripten.org/) (`emcc` on your PATH). Its "This page's voice" choice
+needs a checkout of [fm1-reader](https://github.com/charlesvestal/fm1-reader) beside this one
+(`git clone https://github.com/charlesvestal/fm1-reader ../fm1-reader`): `web/emu/build.sh` copies its `tts.js` and
+eSpeak NG into the site's `emu/reader/`. Without it the page is built without that voice (the screen reader
+still works) and the build prints a note: do not publish the site from such a build.
