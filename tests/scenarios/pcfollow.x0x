@@ -122,7 +122,7 @@ tap PLAY
 wait 100
 # the PERF test plays three patterns of its own: a PC during it changes nothing, and the test ends
 tap GLO
-turn SELECT 21
+turn SELECT 24
 tap SEL
 expect view 7
 tap SEL

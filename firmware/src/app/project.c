@@ -396,6 +396,8 @@ void project_apply_io(void)
 void project_apply_pc(void)
 {
     engine_pc_config(proj.set.pc_ch >= 1 && proj.set.pc_ch <= 16 ? proj.set.pc_ch - 1 : SEQ_CH_OFF, proj.pc_map);
+    engine_break_config(proj.set.brk_after > 3 ? 4 : proj.set.brk_after == 3 ? 0 : proj.set.brk_after ? proj.set.brk_after : 4,
+                        (int)proj.set.brk_pat - 1, proj.set.kick_note ? proj.set.kick_note - 1 : 36);
 }
 
 void project_apply_cc(void)

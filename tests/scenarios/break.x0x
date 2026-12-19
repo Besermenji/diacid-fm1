@@ -1,0 +1,1088 @@
+# Break detection: GLO > BREAK (BREAK AFTER, BREAK PATTERN, KICK NOTE) and a drum machine's kick on PC IN CH.
+# No kick for BREAK AFTER bars while X0X plays (after a kick since Start) cues the break pattern at the bar's
+# end; the first kick back returns every track to its pattern, on X0X's grid (a kick mid-bar switches at the
+# step the bar is on; in the last half step it waits for the bar line); a PC in a break changes the pattern
+# to return to; Stop and Start are not breaks; a song and the PERF test never break. 125 BPM: a step is
+# 120 ms, a bar 1.92 s. The host's "kicks CH NOTE" is the TR-8S: a Note On on each quarter of the bar.
+wait 300
+expect brkafter 0
+expect brkpat 0
+expect kicknote 0
+# GLO > BREAK: PC IN CH 10 (the kick's channel), BREAK PATTERN P5; BREAK AFTER is 4 BARS, KICK NOTE 36
+tap GLO
+turn SELECT 9
+turn ALGO 10
+turn SELECT 3
+expect listsel 15
+turn SELECT 1
+turn ALGO 5
+expect brkpat 5
+turn SELECT 1
+shot break01_glo.png
+expect listsel 17
+turn ALGO 1
+expect kicknote 38
+turn ALGO -1
+expect kicknote 0
+# (a kick note of 36 is stored as 0: the default). BREAK AFTER: OFF, 1, 2, 4 (4 BARS stored as 0)
+turn SELECT -2
+expect listsel 15
+turn ALGO -1
+expect brkafter 2
+turn ALGO -1
+expect brkafter 1
+turn ALGO -1
+expect brkafter 3
+turn ALGO 3
+expect brkafter 0
+tap HOME
+# The bar's first step is 75 ms before the script's clock starts (PLAY's own press), so with the script's
+# time counted from PLAY, bar n ends at 1920 n - 75 ms and a step is 120 ms.
+# not armed: 6 bars with no kick ever: X0X alone never breaks
+tap PLAY
+wait 11700
+expect playing 1
+expect brkarmed 0
+expect break 0
+expect pattern 1
+tap PLAY
+wait 100
+# one bar of kicks, then none: the 4th kick-free bar's end (9525 ms) cues P5
+tap PLAY
+kicks 10 36
+wait 1700
+kicks off
+expect brkarmed 1
+wait 5800
+expect brkquiet 2
+wait 1900
+expect brkquiet 3
+expect break 0
+expect pattern 1
+wait 300
+expect break 1
+expect pattern 5
+expect ppat0 5
+expect brkret 1
+shot break02_break.png
+# a break holds: more kick-free bars
+wait 4000
+expect break 1
+expect pattern 5
+tap PLAY
+wait 100
+# Stop in a break goes back to the pattern at once; Start is not a break (nothing armed): 6 empty bars
+expect break 0
+expect pattern 1
+expect ppat0 1
+tap PLAY
+wait 11700
+expect break 0
+expect brkarmed 0
+tap PLAY
+wait 100
+# the PC MAP: PC 113 (the kick's channel, 10) plays P3
+midi C9 71 00
+wait 50
+tap GLO
+turn SELECT 11
+expect listsel 13
+turn ALGO 3
+expect pcmap113 3
+# BREAK AFTER 1 (stored 1): a break after the first kick-free bar
+turn SELECT 1
+expect listsel 15
+turn ALGO -2
+expect brkafter 1
+tap HOME
+tap HOME
+expect view 0
+# the kick on beat 3 of the break's first bar: back at the step X0X's bar is on (not step 1), the step again
+tap PLAY
+kicks 10 36
+wait 1700
+kicks off
+wait 2200
+expect break 1
+expect pattern 5
+wait 840
+midi 99 24 50
+wait 20
+expect break 0
+expect pattern 1
+expect ppat0 1
+expect playhead0 9
+wait 300
+expect break 0
+tap PLAY
+wait 100
+# the kick in the last half step before the bar's end: back at the bar's end, from step 1
+tap PLAY
+kicks 10 36
+wait 1700
+kicks off
+wait 3950
+midi 99 24 50
+wait 10
+expect break 1
+expect pattern 5
+wait 90
+expect break 0
+expect pattern 1
+expect playhead0 1
+tap PLAY
+wait 100
+# a PC in a break names the pattern to return to (no cue); the kick takes it back there
+tap PLAY
+kicks 10 36
+wait 1700
+kicks off
+wait 2200
+expect break 1
+midi C9 71 00
+wait 50
+expect break 1
+expect pattern 5
+expect cue 0
+expect brkret 3
+midi 99 24 50
+wait 50
+expect break 0
+expect pattern 3
+expect ppat0 3
+tap PLAY
+wait 100
+# a kick that comes a little before the bar's end (a downbeat early, in the last half step) is the next
+# bar's: one kick a bar, each 40 ms early, and BREAK AFTER 1 does not break; with none the bar after it does
+tap PLAY
+midi 99 24 50
+wait 1800
+midi 99 24 50
+wait 1920
+midi 99 24 50
+wait 1920
+midi 99 24 50
+wait 200
+expect break 0
+wait 1900
+expect break 0
+wait 1800
+expect break 1
+tap PLAY
+wait 100
+# (the PC left P3 playing)
+# only a Note On of the KICK NOTE on PC IN CH is a kick: another note, another channel, a Note On with
+# velocity 0 are not
+tap PLAY
+wait 100
+midi 99 23 50
+midi 90 24 50
+midi 99 24 00
+wait 50
+expect brkarmed 0
+midi 99 24 50
+wait 50
+expect brkarmed 1
+tap PLAY
+wait 100
+expect brkarmed 0
+# KICK NOTE 35 (the TR-8S's BD Alt): 35 is the kick now, 36 is not
+tap GLO
+turn SELECT 14
+expect listsel 17
+turn ALGO -1
+expect kicknote 36
+tap HOME
+tap PLAY
+wait 100
+midi 99 24 50
+wait 50
+expect brkarmed 0
+midi 99 23 50
+wait 50
+expect brkarmed 1
+tap PLAY
+wait 100
+tap GLO
+turn SELECT 14
+turn ALGO 1
+expect kicknote 0
+# BREAK AFTER OFF: kicks, then 5 bars of none, and no break
+turn SELECT -2
+expect listsel 15
+turn ALGO -1
+expect brkafter 3
+tap HOME
+tap PLAY
+kicks 10 36
+wait 1700
+kicks off
+wait 9800
+expect brkarmed 1
+expect break 0
+expect pattern 3
+tap PLAY
+wait 100
+tap GLO
+turn SELECT 14
+turn SELECT -2
+turn ALGO 1
+expect brkafter 1
+tap HOME
+# on the external clock (125 BPM, 24 ppqn: 20 ms a tick) the kick stops and the break comes at the bar's end
+midi FA 00 00
+midi 99 24 50
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi 99 24 50
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi 99 24 50
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi 99 24 50
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi 99 24 50
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi 99 24 50
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi 99 24 50
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi 99 24 50
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+expect brkarmed 1
+midi F8 00 00
+wait 20
+expect break 1
+expect pattern 5
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+expect break 1
+midi 99 24 50
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+expect break 0
+expect pattern 3
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi F8 00 00
+wait 20
+midi FC 00 00
+wait 100
+expect playing 0
+# a song decides the patterns, so it never breaks: two bars of it, kicks in the first, then none
+tap HOME
+expect view 6
+tapkey w0
+tapkey w0
+expect songlen 2
+turn K1 -5
+tap PLAY
+expect songon 1
+kicks 10 36
+wait 1700
+kicks off
+wait 9800
+expect brkarmed 0
+expect break 0
+tap PLAY
+wait 100
+# kept: SAVE, then power on again; FACTORY RESET empties the patterns BREAK PATTERN names, so it goes OFF
+# (BREAK AFTER, KICK NOTE and PC IN CH stay)
+tap HOME
+tap SAVE
+wait 1500
+reboot
+wait 300
+expect brkpat 5
+expect brkafter 1
+expect kicknote 0
+expect pcch 10
+tap GLO
+turn SELECT 23
+expect listsel 29
+tap SEL
+tap SEL
+wait 600
+expect brkpat 0
+expect brkafter 1
+expect pcch 10

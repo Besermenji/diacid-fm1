@@ -611,7 +611,7 @@ VOLUME. Turning COMP or FILTER sets their details again.
 
 ![The GLOBAL list: CLOCK OUT ON (highlighted), NOTES OUT OFF, 303A MIDI CH 2, 303B MIDI CH 3, CC OUT OFF.](img/screen-global.png "GLOBAL")
 
-Press GLO for these settings, in six sections (MIDI, PC MAP, AUDIO, KEYS AND SCREEN, PROJECT, SYSTEM):
+Press GLO for these settings, in seven sections (MIDI, PC MAP, BREAK, AUDIO, KEYS AND SCREEN, PROJECT, SYSTEM):
 
 | Setting | What it does |
 |---|---|
@@ -622,6 +622,9 @@ Press GLO for these settings, in six sections (MIDI, PC MAP, AUDIO, KEYS AND SCR
 | MIX MIDI CH | Sets the channel for the mixer's levels, the effects and the master: 1 (the default) to 16, or OFF. |
 | PC IN CH | Sets the channel Diacid takes Program Changes on, 1–16, to follow another box's pattern changes through the PC MAP. At OFF (the default), it ignores them. See section 14. |
 | PC MAP: PC, PATTERN | Says which pattern each Program Change (PC 0–127) plays, or "-" for none (the default). PC shows the last one that came in on PC IN CH; turn ALGORITHM on PATTERN to choose its pattern. The map is saved with the project. |
+| BREAK AFTER | How many bars without a kick it takes to start a break: OFF, 1 BAR, 2 BARS or 4 BARS (the default). See section 14. |
+| BREAK PATTERN | The pattern Diacid plays during a break, P1–P32, or OFF (the default), which turns breaks off. It is saved with the project. |
+| KICK NOTE | The MIDI note that counts as the kick, 0–127. The default is 36, a TR-8S's BD. |
 | OUTPUT | NORMAL, or LOUD, which gives 6 dB more at the headphones and line out (and USB audio), for headphones that need it. The master's LIMIT (on by default) keeps it from clipping. |
 | USB AUDIO | At FOLLOWS KNOB (the default), USB audio is as loud as the FM-1, MASTER knob and all. At FULL, USB audio stays at full level whatever the knob says, so you can record over the cable with the speaker turned down. |
 | LIGHTS | At ON, the key lights show the steps, and the unlit buttons glow dimly so you can read them. At KEYS, you get the key lights only. At OFF, neither. |
@@ -630,7 +633,7 @@ Press GLO for these settings, in six sections (MIDI, PC MAP, AUDIO, KEYS AND SCR
 | SAVE PROJECT | Saves everything. |
 | AUTOSAVE | At ON (the default), changes are saved by themselves while the pattern is stopped, once nothing has been touched for four seconds. At OFF, only SAVE saves. |
 | CLEAR PATTERN | Clears every part of the current pattern, with the bar's swing and knob motion. |
-| FACTORY RESET | Goes back to the factory sounds and empty patterns, with no song, no knob motion and an empty PC MAP. PC IN CH and the MIDI channels stay as they are. Your saved project is kept until you save over it. |
+| FACTORY RESET | Goes back to the factory sounds and empty patterns, with no song, no knob motion, an empty PC MAP and BREAK PATTERN at OFF. PC IN CH, the MIDI channels, BREAK AFTER and KICK NOTE stay as they are. Your saved project is kept until you save over it. |
 | PERFORMANCE | Opens the performance page (below). |
 | 2ND CORE | At ON (the default), Diacid uses both of the FM-1's processor cores. At OFF, it uses one. The change takes effect the next time you switch on. Diacid sets it to OFF by itself if it crashes with two cores (see the performance page, below). |
 | ABOUT Diacid | Shows the version, how full the memory for patterns is (MEM), and the audio load. |
@@ -793,6 +796,41 @@ nothing. To have Diacid go quiet for one of the other box's patterns, map it to 
 While a song plays, and while it's stopped on the SONG screen, the song chooses the patterns and
 Program Changes are ignored. While you record a song, they're recorded like any other pattern
 change.
+
+Keep the other box's kit and pattern Program Changes on different channels. A
+TR-8S sends two for each pattern change, one on its Kit Ch (the kit) and one on its Pattern Ch (the
+pattern), about a millisecond apart. Set PC IN CH to its Pattern Ch (10 by default), and keep Kit Ch
+on another channel (1 by default). If they were the same, Diacid would first follow the kit's number.
+
+### Break
+
+When a drum machine drops its kick, Diacid can play a break pattern of your own until the kick comes
+back. It listens on PC IN CH, the channel a TR-8S sends its pattern's notes on, so the PC IN CH
+setting above also names the drum channel. At OFF, there is no break.
+
+1. Make a pattern for the break, and set GLO > BREAK PATTERN to it.
+2. Check GLO > KICK NOTE: 36 is the TR-8S's BD. If you changed the note of BD in its UTILITY >
+   MIDI > Inst Note, set the same number here.
+3. Play. Once a kick has come in, a bar without one counts. After BREAK AFTER such bars (4 by
+   default), the break pattern plays from the next bar, on every part and on the bar.
+4. At the first kick back, every part goes back to the pattern it was on, on Diacid's own bar. A kick
+   in the middle of a bar brings the parts back at the step the bar is on, so they stay together with
+   the drums. A kick in the last half of the bar's last step waits for the bar line and starts from
+   the first step.
+
+Some more things to know:
+
+- A hand mute on the TR-8S stops that instrument's notes at once, so muting BD starts a break the
+  same way a drum pattern without a kick does.
+- A pattern chain of variations on a TR-8S can leave the kick out for two bars in a row, so BREAK
+  AFTER at 1 BAR or 2 BARS suits only patterns with a kick in every bar. At 4 BARS it stays quiet
+  through those.
+- Diacid counts no bars until it has heard a kick after you press PLAY (or Start comes in), so Diacid
+  on its own never breaks, and stopping and starting are never breaks. Stopping during a break puts the
+  patterns back.
+- A mapped Program Change during a break changes the pattern Diacid returns to, and does not
+  play it until the kick is back. A pattern you cue from HOME ends the break and plays.
+- While a song plays or records, there are no breaks.
 
 ### MIDI CC
 

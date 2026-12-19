@@ -61,6 +61,8 @@
  *   lane T V I S VALUE           set step S of the motion lane on sound pot T V I (in the part's
  *                                current pattern) to VALUE, making the lane if need be
  *   lanefill T V I A B           every step of that lane: A on the even ones, B on the odd
+ *   kicks CH NOTE | off          a drum machine's kick (CH 1-16, NOTE decimal): a Note On on each quarter of the bar
+ *                                while X0X plays (expect break, brkret, brkquiet, brkarmed: the break's state)
  *   midiclear                    forget the CCs sent (expect ccCH.N, ccouts, ccblockmax, notedrops)
  *   midirate N                   the computer takes N MIDI packets a second (0: as fast as they come)
  *   pctdamage                    a byte of the saved PC map changed (it follows the packed stream: its CRC fails)
@@ -530,6 +532,21 @@ static float click_sample(void)
     return at < 1200u ? 0.28f * expf(-(float)at / 220.0f) * sinf(6.2831853f * f * (float)at / 44100.0f) : 0.0f;
 }
 
+/* kicks CH NOTE: a drum machine's kick, a Note On (v 80) on the quarters of the bar X0X plays (a block
+ * after the step, as a Note On from a box on the same clock arrives); kicks off stops it */
+static int kicks_ch = -1, kicks_note, kicks_last = -1;
+static void kicks_tick(void)
+{
+    int st = eng_step[TRK_BAR];
+    if (kicks_ch < 0 || !seq.playing) {
+        kicks_last = -1;
+        return;
+    }
+    if (st != kicks_last && (st & 3) == 0)
+        min_q[mi_w++ % MQ] = 0x9u | (uint32_t)(0x90 | kicks_ch) << 8 | (uint32_t)kicks_note << 16 | 80u << 24;
+    kicks_last = st;
+}
+
 static void run_ms(uint32_t ms)
 {
     static int32_t blk[512];
@@ -545,6 +562,7 @@ static void run_ms(uint32_t ms)
                 pr0[k] = eng_prof[k];
             cc_block = 0;
             engine_render(blk, 256);
+            kicks_tick();
             if (cc_block > cc_block_max)
                 cc_block_max = cc_block;
             engine_volume(blk, 256);
@@ -743,6 +761,14 @@ static int expect(const char *what, const char *val)
         got = seq.ppat[TRK_BAR] + 1;
     else if (!strcmp(what, "cue"))
         got = seq_cue_of(&seq, TRK_BAR) + 1;
+    else if (!strcmp(what, "break"))               /* the break pattern plays */
+        got = seq_in_break(&seq);
+    else if (!strcmp(what, "brkret"))              /* the pattern the break returns to (1-based) */
+        got = seq.brk_ret[TRK_BAR] + 1;
+    else if (!strcmp(what, "brkquiet"))            /* bars without a kick, counted */
+        got = seq.brk_quiet;
+    else if (!strcmp(what, "brkarmed"))            /* a kick heard since Start */
+        got = seq.brk_armed;
     else if (!strncmp(what, "ppat", 4))            /* ppatP: part P's pattern, 1-based */
         got = atoi(what + 4) < NTRACKS ? seq.ppat[atoi(what + 4)] + 1 : -1;   /* ppatT: the parts, then the bar */
     else if (!strcmp(what, "dlwb"))                /* ping-pong: an echo's share on the other side, x 1000 */
@@ -860,6 +886,12 @@ static int expect(const char *what, const char *val)
         got = proj.set.midi_ch[0];
     else if (!strcmp(what, "pcch"))                /* PC IN CH as saved: 0 OFF, 1-16 */
         got = proj.set.pc_ch;
+    else if (!strcmp(what, "brkafter"))            /* BREAK AFTER as saved: 0 = 4 bars, 1, 2, 3 = OFF */
+        got = proj.set.brk_after;
+    else if (!strcmp(what, "brkpat"))              /* BREAK PATTERN as saved: 0 OFF, 1-32 */
+        got = proj.set.brk_pat;
+    else if (!strcmp(what, "kicknote"))            /* KICK NOTE as saved: 0 = 36, else the note + 1 */
+        got = proj.set.kick_note;
     else if (!strcmp(what, "pcmapped"))            /* PCs the map gives a pattern */
         for (int i = got = 0; i < NPC; i++)
             got += proj.pc_map[i] != 0;
@@ -1622,6 +1654,10 @@ int main(int argc, char **argv)
             store_len[OBJ_SOUND]--;
         } else if (!strcmp(cmd, "setcut")) {          /* the saved settings a byte short: damaged */
             store_len[OBJ_SET]--;
+        } else if (!strcmp(cmd, "kicks")) {
+            kicks_ch = !strcmp(a, "off") ? -1 : atoi(a) - 1;
+            kicks_note = atoi(b);
+            kicks_last = -1;
         } else if (!strcmp(cmd, "midi")) {
             uint32_t s = (uint32_t)strtoul(a, 0, 16), d1 = (uint32_t)strtoul(b, 0, 16), d2 = (uint32_t)strtoul(c, 0, 16);
             uint32_t cin = s >= 0xF0 ? 0x0F : s >> 4;

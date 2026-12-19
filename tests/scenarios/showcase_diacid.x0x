@@ -90,7 +90,7 @@ tap HOME
 expect view 4
 tap GLO
 shot screen-global.png
-turn SELECT 20
+turn SELECT 23
 tap SEL
 shot screen-ask.png
 # HOME steps back: the ask, GLOBAL, MIX, HOME

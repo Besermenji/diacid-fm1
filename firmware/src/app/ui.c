@@ -201,7 +201,7 @@ static void warn(const char *a, const char *b) { say_as(a, b, ANN_NOW | ANN_KEEP
 /* =============================================================== param refs === */
 enum { R_NONE, R_ENG, R_SWING, R_BLEN, R_BRATE, R_BDIR, R_BTRANS, R_GEN, R_TEMPO, R_CLKOUT, R_NOTEOUT, R_PALETTE, R_KEYLED, R_KEYSOUND, R_AUTOSAVE, R_ACT, R_SBAR, R_SPAT,
        R_SLEN, R_STALLS, R_HDR, R_TAPE, R_MIDICH, R_OUTLOUD, R_SREP, R_BATT, R_USBFULL, R_FREEPLAY, R_CORES, R_CCOUT,
-       R_MIXCH, R_PCCH, R_PCSEL, R_PCPAT, R_SYNENG };   /* R_TAPE: FX's one-knob TAPE (DIGI .. worn tape) */
+       R_MIXCH, R_PCCH, R_PCSEL, R_PCPAT, R_SYNENG, R_BRKAFTER, R_BRKPAT, R_KICKNOTE };   /* R_TAPE: FX's one-knob TAPE (DIGI .. worn tape) */
 /* R_SYNENG: the ENGINE of part a (the STAB or the PAD): its chord voice or FM from one of its starts */          /* R_HDR: a list's section header (a = its group), never selected */
 typedef struct { uint8_t kind, a, b, c; } pref_t;
 #define PR(k, a, b, c) ((pref_t){(k), (a), (b), (c)})
@@ -259,6 +259,10 @@ static const x0x_param_t MIXCH_P = {"MIX MIDI CH", 16, 1, 0};       /* 0 = OFF, 
 static const x0x_param_t PCCH_P = {"PC IN CH", 16, 0, 0};           /* proj.set.pc_ch: 0 = OFF, 1-16 */
 static const x0x_param_t PCSEL_P = {"PC", NPC - 1, 0, 0};           /* the PC MAP's entry shown (pc_sel) */
 static const x0x_param_t PCPAT_P = {"PATTERN", NPAT, 0, 0};         /* its pattern: 0 = none ("-"), 1-32 */
+static const char *const BRKA_N[] = {"OFF", "1 BAR", "2 BARS", "4 BARS"};
+static const x0x_param_t BRKA_P = {"BREAK AFTER", 3, 3, BRKA_N};    /* proj.set.brk_after: stored 0 = 4 BARS, 3 = OFF */
+static const x0x_param_t BRKP_P = {"BREAK PATTERN", NPAT, 0, 0};    /* proj.set.brk_pat: 0 = OFF, 1-32 */
+static const x0x_param_t KICK_P = {"KICK NOTE", 127, 36, 0};        /* proj.set.kick_note: stored 0 = 36, else note + 1 */
 static uint8_t pc_sel X0X_POOL;        /* PC MAP: the PC shown, the last one received on PC IN CH */
 static const x0x_param_t FREEPLAY_P = {"FREE PLAY", 1, 0, ONOFF_N};
 static const char *const SYNENG_N[] = {"CHORD", "FM BELL", "FM CLANG", "FM PAD", "FM SCREECH"};   /* tag 1/2, 4-7 */
@@ -325,6 +329,9 @@ static const x0x_param_t *pref_desc(pref_t r)
     case R_PCCH: return &PCCH_P;
     case R_PCSEL: return &PCSEL_P;
     case R_PCPAT: return &PCPAT_P;
+    case R_BRKAFTER: return &BRKA_P;
+    case R_BRKPAT: return &BRKP_P;
+    case R_KICKNOTE: return &KICK_P;
     case R_FREEPLAY: return &FREEPLAY_P;
     case R_SYNENG: return &SYNENG_P;
     case R_SREP: return &SREP_P;
@@ -383,6 +390,9 @@ static int pref_get(pref_t r)
     case R_MIXCH: return !proj.set.mix_ch ? 1 : proj.set.mix_ch > 16 ? 0 : proj.set.mix_ch;
     case R_PCCH: return proj.set.pc_ch <= 16 ? proj.set.pc_ch : 0;
     case R_PCSEL: return pc_sel;
+    case R_BRKAFTER: return proj.set.brk_after == 0 ? 3 : proj.set.brk_after == 3 ? 0 : proj.set.brk_after > 3 ? 3 : proj.set.brk_after;
+    case R_BRKPAT: return proj.set.brk_pat <= NPAT ? proj.set.brk_pat : 0;
+    case R_KICKNOTE: return proj.set.kick_note ? (proj.set.kick_note - 1) & 0x7F : 36;
     case R_PCPAT: return proj.pc_map[pc_sel % NPC] <= NPAT ? proj.pc_map[pc_sel % NPC] : 0;
     case R_FREEPLAY: return ui.freeplay[r.a];
     case R_SYNENG: {
@@ -494,6 +504,9 @@ static void pref_set(pref_t r, int v)
     case R_MIXCH: proj.set.mix_ch = (uint8_t)(v ? v : 17); project_apply_cc(); break;
     case R_PCCH: proj.set.pc_ch = (uint8_t)v; project_apply_pc(); break;
     case R_PCPAT: proj.pc_map[pc_sel % NPC] = (uint8_t)v; break;
+    case R_BRKAFTER: proj.set.brk_after = (uint8_t)(v == 3 ? 0 : v == 0 ? 3 : v); project_apply_pc(); break;
+    case R_BRKPAT: proj.set.brk_pat = (uint8_t)v; project_apply_pc(); break;
+    case R_KICKNOTE: proj.set.kick_note = (uint8_t)(v == 36 ? 0 : v + 1); project_apply_pc(); break;
     case R_SYNENG:
         syn_engine_set(r.a, v ? SYN_TAG_FM0 + (unsigned)v - 1u : r.a == PART_STAB ? SYN_TAG_STAB : SYN_TAG_PAD);
         break;
@@ -707,6 +720,7 @@ static void pref_value_of(pref_t r, int v, char *num, char *unit)
     case R_MIXCH:
     case R_PCCH: if (v) put_i(num, v); else put_s(num, "OFF"); return;
     case R_PCPAT: if (v) { num[0] = 'P'; put_i(num + 1, v); } else put_s(num, "-"); return;
+    case R_BRKPAT: if (v) { num[0] = 'P'; put_i(num + 1, v); } else put_s(num, "OFF"); return;
     case R_SREP: num[0] = 'x'; put_i(num + 1, v + 1); return;
     case R_SLEN: put_i(num, v); put_s(unit, "bar"); return;
     default: put_i(num, v); return;
@@ -718,7 +732,7 @@ static void pref_value(pref_t r, char *num, char *unit) { pref_value_of(r, pref_
 #define MAXPAGES 14
 /* page groups: whose values a page holds (the SEL list's headers, the header's colour) */
 enum { GR_NONE, GR_PAT, GR_SOUND, GR_MORE,
-       GR_MIDI, GR_AUDIO, GR_KEYS, GR_PROJECT, GR_SYSTEM, GR_PCMAP };   /* (from GR_MIDI: GLO's sections) */
+       GR_MIDI, GR_AUDIO, GR_KEYS, GR_PROJECT, GR_SYSTEM, GR_PCMAP, GR_BREAK };   /* (from GR_MIDI: GLO's sections) */
 #define MAXMORE 14
 typedef struct {
     pref_t r[MAXPAGES][4];
@@ -922,6 +936,7 @@ static void hdr_name(int g, char *t)
     case GR_MORE: put_s(t, "MORE"); break;
     case GR_MIDI: put_s(t, "MIDI"); break;
     case GR_PCMAP: put_s(t, "PC MAP"); break;
+    case GR_BREAK: put_s(t, "BREAK"); break;
     case GR_AUDIO: put_s(t, "AUDIO"); break;
     case GR_KEYS: put_s(t, "KEYS AND SCREEN"); break;
     case GR_PROJECT: put_s(t, "PROJECT"); break;
@@ -996,6 +1011,10 @@ static void open_global(void)
     list_rows[ui.list_n++] = PR(R_HDR, GR_PCMAP, 0, 0);
     list_add(PR(R_PCSEL, 0, 0, 0));
     list_add(PR(R_PCPAT, 0, 0, 0));
+    list_rows[ui.list_n++] = PR(R_HDR, GR_BREAK, 0, 0);
+    list_add(PR(R_BRKAFTER, 0, 0, 0));
+    list_add(PR(R_BRKPAT, 0, 0, 0));
+    list_add(PR(R_KICKNOTE, 0, 0, 0));
     list_rows[ui.list_n++] = PR(R_HDR, GR_AUDIO, 0, 0);
     list_add(PR(R_OUTLOUD, 0, 0, 0));
     list_add(PR(R_USBFULL, 0, 0, 0));
@@ -1430,7 +1449,7 @@ static void perf_test_start(void)
     freeze_set(0, 0);                                 /* the test measures the reverb running */
     perf.pat = seq.pat;
     for (p = 0; p < NTRACKS; p++)
-        perf.ppat[p] = seq.ppat[p];
+        perf.ppat[p] = seq_in_break(&seq) ? seq.brk_ret[p] : seq.ppat[p];   /* (a break's pattern is not the one to come back to) */
     perf.mute = seq.mute;
     perf.song_on = seq.song_on;
     perf.ca = seq.chain_a;
@@ -1628,6 +1647,8 @@ static void run_action(int act, int arg)
     case ACT_RESET:
         engine_freeze(0);
         project_defaults();
+        proj.set.brk_pat = 0;                         /* (the patterns it named are empty now; the rest stays, like PC IN CH) */
+        project_apply_pc();
         engine_apply_sound(&proj.sound);
         palette_set(proj.set.palette);
         mark_dirty();
