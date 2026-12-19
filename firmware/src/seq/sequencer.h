@@ -147,6 +147,7 @@ typedef struct {
     uint8_t brk_armed, brk_kick;      /* a kick heard since Start; one heard in this bar */
     uint8_t brk_quiet, brk_on;        /* bars without one; the break pattern plays */
     uint8_t brk_back;                 /* the return waits for the bar's end */
+    uint8_t brk_pre;                  /* a kick from the last half step of the bar: the next bar's */
     uint8_t brk_ret[NTRACKS];         /* each track's pattern to return to */
     uint32_t mut_rng[NPARTS];         /* auto-mutate random streams */
     uint8_t bass_notes_out[NPARTS];   /* note echoed on MIDI, for the note off */

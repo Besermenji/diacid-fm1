@@ -152,6 +152,24 @@ expect pattern 3
 expect ppat0 3
 tap PLAY
 wait 100
+# a kick that comes a little before the bar's end (a downbeat early, in the last half step) is the next
+# bar's: one kick a bar, each 40 ms early, and BREAK AFTER 1 does not break; with none the bar after it does
+tap PLAY
+midi 99 24 50
+wait 1800
+midi 99 24 50
+wait 1920
+midi 99 24 50
+wait 1920
+midi 99 24 50
+wait 200
+expect break 0
+wait 1900
+expect break 0
+wait 1800
+expect break 1
+tap PLAY
+wait 100
 # (the PC left P3 playing)
 # only a Note On of the KICK NOTE on PC IN CH is a kick: another note, another channel, a Note On with
 # velocity 0 are not

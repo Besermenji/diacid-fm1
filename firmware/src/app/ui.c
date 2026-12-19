@@ -1449,7 +1449,7 @@ static void perf_test_start(void)
     freeze_set(0, 0);                                 /* the test measures the reverb running */
     perf.pat = seq.pat;
     for (p = 0; p < NTRACKS; p++)
-        perf.ppat[p] = seq.ppat[p];
+        perf.ppat[p] = seq_in_break(&seq) ? seq.brk_ret[p] : seq.ppat[p];   /* (a break's pattern is not the one to come back to) */
     perf.mute = seq.mute;
     perf.song_on = seq.song_on;
     perf.ca = seq.chain_a;

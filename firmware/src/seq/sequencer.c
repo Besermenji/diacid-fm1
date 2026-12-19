@@ -233,7 +233,7 @@ int seq_song_playing(const seq_t *s) { return song_plays(s) && !s->song_rec; }
 static uint32_t bar_end(seq_t *s, int start)
 {
     uint8_t next[NTRACKS];
-    uint32_t changed = 0;
+    uint32_t changed = 0, cmask = 0;
     int t, cued = 0;
     for (t = 0; t < NTRACKS; t++)
         next[t] = s->ppat[t];
@@ -251,26 +251,33 @@ static uint32_t bar_end(seq_t *s, int start)
         song_read(s, k, next);
         for (t = 0; t < NTRACKS; t++)
             s->pcue[t] = 0xFF;
-        s->brk_on = s->brk_back = s->brk_quiet = s->brk_kick = 0;   /* (a song takes over from a break) */
+        s->brk_on = s->brk_back = s->brk_quiet = s->brk_kick = s->brk_pre = 0;   /* (a song takes over from a break) */
     } else {
         for (t = 0; t < NTRACKS; t++)
             if (s->pcue[t] < NPAT) {
                 next[t] = s->pcue[t];
                 s->pcue[t] = 0xFF;
                 cued = 1;
+                cmask |= 1u << t;
             }
         if (start)
             s->brk_on = s->brk_back = 0;
         else if (s->brk_on) {                          /* in a break: back (the kick, or it is switched off), or a cue */
-            if (cued)
-                s->brk_on = s->brk_back = 0;           /* (a cue ends it and plays) */
-            else if (s->brk_back || !s->brk_after || s->brk_pat >= NPAT) {
+            if (cued) {                                /* a cue ends it and plays; the tracks it left go back */
+                for (t = 0; t < NTRACKS; t++)
+                    if (!(cmask >> t & 1u))
+                        next[t] = s->brk_ret[t];
+                s->brk_on = s->brk_back = 0;
+            } else if (s->brk_back || !s->brk_after || s->brk_pat >= NPAT || song_plays(s)) {
                 for (t = 0; t < NTRACKS; t++)
                     next[t] = s->brk_ret[t];
                 s->brk_on = s->brk_back = 0;
                 cued = 1;
             } else
                 cued = 1;                              /* (it holds: no chain) */
+            s->brk_quiet = 0;
+        } else if (song_plays(s)) {                    /* (recording: what plays is the song's, not a break's) */
+            s->brk_armed = 0;
             s->brk_quiet = 0;
         } else if (s->brk_after && s->brk_pat < NPAT && s->brk_armed && !cued) {
             s->brk_quiet = s->brk_kick ? 0 : (uint8_t)(s->brk_quiet + 1u);
@@ -284,7 +291,8 @@ static uint32_t bar_end(seq_t *s, int start)
                 cued = 1;
             }
         }
-        s->brk_kick = 0;
+        s->brk_kick = s->brk_pre;                      /* (a kick just before the bar's end is the new bar's) */
+        s->brk_pre = 0;
         if (!cued && !start && s->chain_a != s->chain_b) {
             int a = s->chain_a < s->chain_b ? s->chain_a : s->chain_b;
             int b = s->chain_a < s->chain_b ? s->chain_b : s->chain_a, c = s->ppat[TRK_BAR];
@@ -393,7 +401,7 @@ static void restart(seq_t *s, uint32_t parts)  /* parts whose pattern switched: 
 static void do_start(seq_t *s, int from_top, const seq_sink_t *o)
 {
     int t;
-    s->brk_armed = s->brk_kick = s->brk_quiet = 0;    /* a break needs a kick since this Start */
+    s->brk_armed = s->brk_kick = s->brk_pre = s->brk_quiet = 0;   /* a break needs a kick since this Start */
     if (from_top) {
         for (t = 0; t < NTRACKS; t++)
             s->t[t].bar_n = 0;
@@ -510,6 +518,12 @@ static int step_late(const seq_t *s, int t)
     return (tr->step_len - left) * 2u >= tr->step_len;
 }
 
+/* in the bar's last half step: a kick now is the next bar's (it comes a little early) */
+static int bar_late(const seq_t *s)
+{
+    return s->t[TRK_BAR].started && s->t[TRK_BAR].pos == seq_part_len(s, TRK_BAR) - 1 && step_late(s, TRK_BAR);
+}
+
 /* The first kick of a break. In the last half step before the bar's end the return waits for it (from
  * step 1, as a cue does). Else every track goes back now, on X0X's grid: each part to where its return
  * pattern would be had it started with this bar, and the step it is in plays again from it when the kick
@@ -517,7 +531,7 @@ static int step_late(const seq_t *s, int t)
 static void do_break_return(seq_t *s, const seq_sink_t *o)
 {
     int t;
-    if (s->t[TRK_BAR].started && s->t[TRK_BAR].pos == seq_part_len(s, TRK_BAR) - 1 && step_late(s, TRK_BAR)) {
+    if (bar_late(s)) {
         s->brk_back = 1;
         return;
     }
@@ -535,12 +549,22 @@ static void do_break_return(seq_t *s, const seq_sink_t *o)
         tr->pp_dir = 1;
         if (!tr->started)
             continue;
+        if (!tr->bar_n) {                           /* its first step of this bar is still to come: from step 1 */
+            tr->started = 0;
+            continue;
+        }
         len = seq_part_len(s, t);
         p = (bpart(s, t - TRK_BASS0)->dir & 3) == DIR_REV ? len - 1 : 0;
         for (n = (int)tr->bar_n; n > 1; n--)
             p = next_pos(s, t, p, 1);
         again = !step_late(s, t);
         tr->pos = (uint8_t)p;
+        if (!s->ext && tr->to_next != NEVER) {      /* the step after it: its swing by the new position */
+            int rate = part_rate(s, t);
+            uint32_t nd = next_swing_delay(s, t, p, rate, seq_step_q8(s, rate));
+            tr->to_next = (tr->to_next > tr->swing_delay ? tr->to_next - tr->swing_delay : 0) + nd;
+            tr->swing_delay = nd;
+        }
         if (again) {
             if (o->step)
                 o->step(o->ctx, t, p);
@@ -557,7 +581,7 @@ static void do_stop(seq_t *s, const seq_sink_t *o)
         for (t = 0; t < NTRACKS; t++)
             s->ppat[t] = s->brk_ret[t];
     s->brk_on = s->brk_back = 0;
-    s->brk_armed = s->brk_kick = s->brk_quiet = 0;
+    s->brk_armed = s->brk_kick = s->brk_pre = s->brk_quiet = 0;
     for (b = 0; b < NPARTS; b++)
         bass_release(s, b, o);
     for (t = 0; t < NTRACKS; t++)
@@ -673,7 +697,10 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
         s->req_kick = 0;
         if (s->playing && !song_plays(s)) {
             s->brk_armed = 1;
-            s->brk_kick = 1;
+            if (bar_late(s))
+                s->brk_pre = 1;
+            else
+                s->brk_kick = 1;
             if (s->brk_on && !s->brk_back)
                 do_break_return(s, o);
         }
