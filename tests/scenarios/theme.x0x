@@ -4,7 +4,7 @@ wait 300
 # a fresh project: DIACID
 expect palette 5
 tap GLO
-turn SELECT 16
+turn SELECT 19
 wait 300
 shot theme_diacid.png
 # six entries: DIACID is the last (turning up stays there), MONO is the one before
@@ -25,7 +25,7 @@ expect palette 1
 # FACTORY RESET goes to the factory theme at once (DIACID) but saves nothing: the saved AMBER is back
 # after a reboot
 tap GLO
-turn SELECT 20
+turn SELECT 23
 tap SEL
 tap SEL
 wait 600
@@ -35,7 +35,7 @@ wait 300
 expect palette 1
 # a saved DIACID reopens as DIACID, and a saved GREEN (0, the first theme) as GREEN
 tap GLO
-turn SELECT 16
+turn SELECT 19
 turn ALGO 5
 expect palette 5
 tap SAVE
@@ -44,7 +44,7 @@ reboot
 wait 300
 expect palette 5
 tap GLO
-turn SELECT 16
+turn SELECT 19
 turn ALGO -5
 expect palette 0
 tap SAVE

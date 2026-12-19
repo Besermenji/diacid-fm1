@@ -14,6 +14,7 @@ void seq_init(seq_t *s, pattern_t *patterns)
     for (i = 0; i < sizeof *s; i++)
         p[i] = 0;
     s->pat = patterns;
+    s->brk_pat = 0xFF;
     for (i = 0; i < NTRACKS; i++)
         s->pcue[i] = 0xFF;
     s->bpm = 125.0f;
@@ -250,6 +251,7 @@ static uint32_t bar_end(seq_t *s, int start)
         song_read(s, k, next);
         for (t = 0; t < NTRACKS; t++)
             s->pcue[t] = 0xFF;
+        s->brk_on = s->brk_back = s->brk_quiet = s->brk_kick = 0;   /* (a song takes over from a break) */
     } else {
         for (t = 0; t < NTRACKS; t++)
             if (s->pcue[t] < NPAT) {
@@ -257,6 +259,32 @@ static uint32_t bar_end(seq_t *s, int start)
                 s->pcue[t] = 0xFF;
                 cued = 1;
             }
+        if (start)
+            s->brk_on = s->brk_back = 0;
+        else if (s->brk_on) {                          /* in a break: back (the kick, or it is switched off), or a cue */
+            if (cued)
+                s->brk_on = s->brk_back = 0;           /* (a cue ends it and plays) */
+            else if (s->brk_back || !s->brk_after || s->brk_pat >= NPAT) {
+                for (t = 0; t < NTRACKS; t++)
+                    next[t] = s->brk_ret[t];
+                s->brk_on = s->brk_back = 0;
+                cued = 1;
+            } else
+                cued = 1;                              /* (it holds: no chain) */
+            s->brk_quiet = 0;
+        } else if (s->brk_after && s->brk_pat < NPAT && s->brk_armed && !cued) {
+            s->brk_quiet = s->brk_kick ? 0 : (uint8_t)(s->brk_quiet + 1u);
+            if (s->brk_quiet >= s->brk_after) {
+                for (t = 0; t < NTRACKS; t++) {
+                    s->brk_ret[t] = s->ppat[t];
+                    next[t] = s->brk_pat;
+                }
+                s->brk_on = 1;
+                s->brk_quiet = 0;
+                cued = 1;
+            }
+        }
+        s->brk_kick = 0;
         if (!cued && !start && s->chain_a != s->chain_b) {
             int a = s->chain_a < s->chain_b ? s->chain_a : s->chain_b;
             int b = s->chain_a < s->chain_b ? s->chain_b : s->chain_a, c = s->ppat[TRK_BAR];
@@ -312,8 +340,14 @@ static uint32_t fire_step(seq_t *s, int t, const seq_sink_t *o)
         p = next_pos(s, t, tr->pos, 1);
         wrapped = !part ? p == 0 : p == 0 || (bpart(s, t - TRK_BASS0)->dir == DIR_REV && p == seq_part_len(s, t) - 1);
     }
-    if (wrapped && t == TRK_BAR)
+    if (wrapped && t == TRK_BAR) {
+        int q;
+        for (q = 0; q < TRK_BAR; q++)                /* (the bar fires first: the parts count from this step) */
+            s->t[q].bar_n = 0;
         changed = bar_end(s, 0);
+    }
+    if (part)
+        tr->bar_n++;
     if (wrapped && part)
         auto_mutate(s, t - TRK_BASS0);
     if (wrapped && !part)                           /* (the 303s count theirs in auto_mutate) */
@@ -359,8 +393,12 @@ static void restart(seq_t *s, uint32_t parts)  /* parts whose pattern switched: 
 static void do_start(seq_t *s, int from_top, const seq_sink_t *o)
 {
     int t;
-    if (from_top)
+    s->brk_armed = s->brk_kick = s->brk_quiet = 0;    /* a break needs a kick since this Start */
+    if (from_top) {
+        for (t = 0; t < NTRACKS; t++)
+            s->t[t].bar_n = 0;
         bar_end(s, 1);                                /* cues, or the song's start bar */
+    }
     for (t = 0; t < NTRACKS; t++) {
         seq_track_t *tr = &s->t[t];
         int rate = part_rate(s, t);
@@ -459,10 +497,67 @@ static void do_sync(seq_t *s, const seq_sink_t *o)
     }
 }
 
+/* a step is at least half over (the kick's place in it: the first half plays it again, the second waits) */
+static int step_late(const seq_t *s, int t)
+{
+    const seq_track_t *tr = &s->t[t];
+    uint32_t left;
+    if (s->ext)
+        return tr->ext_ticks * 2u >= TICKS_PER_STEP[part_rate(s, t)];
+    if (!tr->step_len)
+        return 0;
+    left = tr->to_next < tr->step_len ? tr->to_next : tr->step_len;
+    return (tr->step_len - left) * 2u >= tr->step_len;
+}
+
+/* The first kick of a break. In the last half step before the bar's end the return waits for it (from
+ * step 1, as a cue does). Else every track goes back now, on X0X's grid: each part to where its return
+ * pattern would be had it started with this bar, and the step it is in plays again from it when the kick
+ * fell in the step's first half. The step timing stays as it is. */
+static void do_break_return(seq_t *s, const seq_sink_t *o)
+{
+    int t;
+    if (s->t[TRK_BAR].started && s->t[TRK_BAR].pos == seq_part_len(s, TRK_BAR) - 1 && step_late(s, TRK_BAR)) {
+        s->brk_back = 1;
+        return;
+    }
+    s->brk_on = 0;
+    s->brk_quiet = 0;
+    for (t = 0; t < NTRACKS; t++) {
+        seq_track_t *tr = &s->t[t];
+        int len, p, n, again;
+        if (s->ppat[t] == s->brk_ret[t])
+            continue;
+        s->ppat[t] = s->brk_ret[t];
+        if (t == TRK_BAR)
+            continue;                               /* (the bar goes on: its swing and FX change) */
+        tr->bars = 0;
+        tr->pp_dir = 1;
+        if (!tr->started)
+            continue;
+        len = seq_part_len(s, t);
+        p = (bpart(s, t - TRK_BASS0)->dir & 3) == DIR_REV ? len - 1 : 0;
+        for (n = (int)tr->bar_n; n > 1; n--)
+            p = next_pos(s, t, p, 1);
+        again = !step_late(s, t);
+        tr->pos = (uint8_t)p;
+        if (again) {
+            if (o->step)
+                o->step(o->ctx, t, p);
+            fire_bass(s, t - TRK_BASS0, p, seq_step_q8(s, part_rate(s, t)), 0, o);
+        }
+    }
+}
+
 static void do_stop(seq_t *s, const seq_sink_t *o)
 {
     int b, t;
     s->playing = 0;
+    if (s->brk_on)                                    /* a stopped cue takes effect at once: so does the return */
+        for (t = 0; t < NTRACKS; t++)
+            s->ppat[t] = s->brk_ret[t];
+    s->brk_on = s->brk_back = 0;
+    s->brk_armed = s->brk_kick = s->brk_quiet = 0;
     for (b = 0; b < NPARTS; b++)
         bass_release(s, b, o);
     for (t = 0; t < NTRACKS; t++)
@@ -574,6 +669,15 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
     }
     if (s->ext_pending)
         ext_ticks(s);
+    if (s->req_kick) {                               /* (after the transport: the first kick follows Start) */
+        s->req_kick = 0;
+        if (s->playing && !song_plays(s)) {
+            s->brk_armed = 1;
+            s->brk_kick = 1;
+            if (s->brk_on && !s->brk_back)
+                do_break_return(s, o);
+        }
+    }
     if (!s->playing) {
         if (!s->ext)
             s->clk_to_next = 0;
@@ -618,7 +722,11 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
     }
 }
 
-void seq_start(seq_t *s) { s->req_start = 1; }
+void seq_start(seq_t *s)
+{
+    s->req_kick = 0;
+    s->req_start = 1;
+}
 void seq_stop(seq_t *s)
 {
     /* Cancel older requests when Stop arrives, not newer Start/Continue
@@ -626,7 +734,25 @@ void seq_stop(seq_t *s)
     s->req_start = s->req_cont = 0;
     s->req_stop = 1;
 }
-void seq_continue(seq_t *s) { s->req_cont = 1; }
+void seq_continue(seq_t *s)
+{
+    s->req_kick = 0;
+    s->req_cont = 1;
+}
+void seq_kick(seq_t *s) { s->req_kick = 1; }
+void seq_break_config(seq_t *s, int after, int p)
+{
+    s->brk_after = (uint8_t)(after > 0 && after < 255 ? after : 0);
+    s->brk_pat = (uint8_t)(p >= 0 && p < NPAT ? p : 0xFF);
+}
+void seq_break_return(seq_t *s, int p)
+{
+    int t;
+    if (p >= 0 && p < NPAT)
+        for (t = 0; t < NTRACKS; t++)
+            s->brk_ret[t] = (uint8_t)p;
+}
+int seq_in_break(const seq_t *s) { return s->brk_on; }
 void seq_sync(seq_t *s) { s->req_sync = 1; }
 void seq_ext_clock(seq_t *s) { s->ext_pending++; }
 void seq_cue(seq_t *s, int p)

@@ -110,6 +110,7 @@ typedef struct {                      /* one part's runtime */
     uint32_t rng;                     /* DIR_RANDOM and auto-mutate */
     uint16_t bars;                    /* wraps since the pattern started (auto-mutate) */
     uint8_t ext_ticks;                /* external clock: ticks into this step */
+    uint16_t bar_n;                   /* steps this part has fired since the bar's wrap, that one included (a break's return) */
 } seq_track_t;
 
 typedef struct {
@@ -141,6 +142,12 @@ typedef struct {
     volatile uint32_t ext_pending;    /* external clocks received, not yet consumed */
     volatile uint8_t req_start, req_stop, req_cont; /* transport requests from the UI / MIDI */
     volatile uint8_t req_sync;        /* a tap: back to the quarter's start (seq_sync) */
+    volatile uint8_t req_kick;        /* a kick came in (seq_kick) */
+    uint8_t brk_after, brk_pat;       /* BREAK AFTER (bars, 0 = off) and BREAK PATTERN (0xFF = off) */
+    uint8_t brk_armed, brk_kick;      /* a kick heard since Start; one heard in this bar */
+    uint8_t brk_quiet, brk_on;        /* bars without one; the break pattern plays */
+    uint8_t brk_back;                 /* the return waits for the bar's end */
+    uint8_t brk_ret[NTRACKS];         /* each track's pattern to return to */
     uint32_t mut_rng[NPARTS];         /* auto-mutate random streams */
     uint8_t bass_notes_out[NPARTS];   /* note echoed on MIDI, for the note off */
 } seq_t;
@@ -158,6 +165,12 @@ void seq_ext_clock(seq_t *s);         /* one 24-ppqn tick (USB MIDI 0xF8) */
 void seq_cue(seq_t *s, int pattern);  /* every part and the bar, at the end of the bar (now, if stopped) */
 void seq_cue_part(seq_t *s, int part, int pattern);
 void seq_chain(seq_t *s, int a, int b);
+/* Break: no kick for BREAK AFTER bars while playing (once a kick has come since Start) plays the break
+ * pattern from the bar's end; the first kick back returns every track to its pattern, on the grid. */
+void seq_kick(seq_t *s);              /* a kick came in (MIDI in) */
+void seq_break_config(seq_t *s, int after, int pattern);   /* bars (0 = off), pattern 0-31 (else off) */
+void seq_break_return(seq_t *s, int pattern);   /* in a break: the pattern to return to, every track */
+int seq_in_break(const seq_t *s);
 int seq_cue_of(const seq_t *s, int part);   /* the part's cued pattern, or -1 */
 int seq_part_muted(const seq_t *s, int part);
 int seq_song_playing(const seq_t *s); /* the song decides the patterns (on, not recording) */
