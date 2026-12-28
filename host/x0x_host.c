@@ -63,6 +63,7 @@
  *   lanefill T V I A B           every step of that lane: A on the even ones, B on the odd
  *   kicks CH NOTE | off          a drum machine's kick (CH 1-16, NOTE decimal): a Note On on each quarter of the bar
  *                                while X0X plays (expect break, brkret, brkquiet, brkarmed: the break's state)
+ *   clocks N MS                  N MIDI clocks (F8), each followed by MS ms: a drum machine's clock
  *   midiclear                    forget the CCs sent (expect ccCH.N, ccouts, ccblockmax, notedrops)
  *   midirate N                   the computer takes N MIDI packets a second (0: as fast as they come)
  *   pctdamage                    a byte of the saved PC map changed (it follows the packed stream: its CRC fails)
@@ -1658,6 +1659,16 @@ int main(int argc, char **argv)
             kicks_ch = !strcmp(a, "off") ? -1 : atoi(a) - 1;
             kicks_note = atoi(b);
             kicks_last = -1;
+        } else if (!strcmp(cmd, "clocks")) {
+            int k, n = atoi(a), ms = atoi(b);
+            if (n < 1 || ms < 1) {
+                printf("line %d: clocks N MS: how many, and the ms after each\n", lineno);
+                return 2;
+            }
+            for (k = 0; k < n; k++) {
+                min_q[mi_w++ % MQ] = 0x0Fu | 0xF8u << 8;
+                run_ms((uint32_t)ms);
+            }
         } else if (!strcmp(cmd, "midi")) {
             uint32_t s = (uint32_t)strtoul(a, 0, 16), d1 = (uint32_t)strtoul(b, 0, 16), d2 = (uint32_t)strtoul(c, 0, 16);
             uint32_t cin = s >= 0xF0 ? 0x0F : s >> 4;

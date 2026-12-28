@@ -260,9 +260,12 @@ static uint32_t bar_end(seq_t *s, int start)
                 cued = 1;
                 cmask |= 1u << t;
             }
-        if (start)
+        if (start) {                                   /* (a Start in a break, no Stop before it: the return too) */
+            for (t = 0; t < NTRACKS; t++)
+                if (s->brk_on && !(cmask >> t & 1u))
+                    next[t] = s->brk_ret[t];
             s->brk_on = s->brk_back = 0;
-        else if (s->brk_on) {                          /* in a break: back (the kick, or it is switched off), or a cue */
+        } else if (s->brk_on) {                          /* in a break: back (the kick, or it is switched off), or a cue */
             if (cued) {                                /* a cue ends it and plays; the tracks it left go back */
                 for (t = 0; t < NTRACKS; t++)
                     if (!(cmask >> t & 1u))
@@ -279,9 +282,12 @@ static uint32_t bar_end(seq_t *s, int start)
         } else if (song_plays(s)) {                    /* (recording: what plays is the song's, not a break's) */
             s->brk_armed = 0;
             s->brk_quiet = 0;
-        } else if (s->brk_after && s->brk_pat < NPAT && s->brk_armed && !cued) {
-            s->brk_quiet = s->brk_kick ? 0 : (uint8_t)(s->brk_quiet + 1u);
-            if (s->brk_quiet >= s->brk_after) {
+        } else if (s->brk_after && s->brk_pat < NPAT && s->brk_armed) {
+            if (s->brk_kick)                           /* (a cued bar counts as well: a drum machine's PC ends it) */
+                s->brk_quiet = 0;
+            else if (s->brk_quiet < s->brk_after)
+                s->brk_quiet++;
+            if (s->brk_quiet >= s->brk_after && !cued) {
                 for (t = 0; t < NTRACKS; t++) {
                     s->brk_ret[t] = s->ppat[t];
                     next[t] = s->brk_pat;
@@ -510,8 +516,8 @@ static int step_late(const seq_t *s, int t)
 {
     const seq_track_t *tr = &s->t[t];
     uint32_t left;
-    if (s->ext)
-        return tr->ext_ticks * 2u >= TICKS_PER_STEP[part_rate(s, t)];
+    if (s->ext)                                      /* (to_next set: the clock has armed the next step, so this one is over) */
+        return tr->to_next != NEVER || tr->ext_ticks * 2u >= TICKS_PER_STEP[part_rate(s, t)];
     if (!tr->step_len)
         return 0;
     left = tr->to_next < tr->step_len ? tr->to_next : tr->step_len;
