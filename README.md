@@ -10,7 +10,7 @@
 > modified by Besermenji from 2026-11-27 (on X0X 1.3).** It plays two 303s, a chord STAB, a SUB and
 > a PAD (the STAB and the PAD also as 2-operator FM), and follows another box's Program Changes.
 > The USB name is "Diacid FM-1", and the firmware number starts with 8 instead of 9
-> (`./build.sh --release 1.10` gives `FM-1_8011000`). Back the project up with `tools/x0x_backup.py`
+> (`./build.sh --release 1.11` gives `FM-1_8011100`). Back the project up with `tools/x0x_backup.py`
 > (docs/MANUAL.md, "Back up your project"): X0X's own backup page refuses that number. Projects
 > saved by X0X 1.3 or earlier don't load. Bugs in Diacid go to
 > [this repository](https://github.com/Besermenji/diacid-fm1/issues), not to X0X's.
@@ -99,6 +99,8 @@ asks you before each one. [docs/MCP.md](docs/MCP.md) has every tool and four wor
 - **Pattern changes.** Diacid follows another box's Program Changes. Set GLO > PC IN CH to the TR-8S's channel,
   and in GLO > PC MAP choose which of Diacid's patterns each Program Change plays. The new pattern starts when the
   bar ends, or at once when it's stopped ([Program Change](docs/MANUAL.md#program-change)).
+- **Breaks.** Mute the TR-8S's kick, and after four bars without one Diacid plays a break pattern of your own. The
+  first kick back returns every part to its pattern, in step with the drums ([Break](docs/MANUAL.md#break)).
 - **Clock.** Diacid follows an incoming MIDI clock by itself, so the TR-8S sets the tempo, and its Start, Stop and
   Continue start and stop the patterns. Half a second after the clock stops, Diacid goes back to its own tempo.
 - **Channels.** The parts listen on channels 2 to 6 by default (303A, 303B, STAB, SUB, PAD), clear of channel 10,
