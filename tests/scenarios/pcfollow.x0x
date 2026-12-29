@@ -102,6 +102,37 @@ expect ppat1 3
 expect cue 0
 tap PLAY
 wait 100
+# on a TR-8S's clock (125 BPM, 20 ms a tick) its PC comes 24-35 ms before its bar line, one or two ticks: the
+# pattern changes on that line, not a bar later. Stopped, PC 112 -> P2; then PC 113 -> P3 on the bar's last tick
+midi C9 70 00
+wait 100
+expect pattern 2
+clocks 2 20
+midi FA 00 00
+clocks 95 20
+expect playhead0 16
+midi C9 71 00
+clocks 1 20
+expect cue 3
+expect pattern 2
+clocks 1 20
+expect pattern 3
+expect ppat0 3
+expect playhead0 1
+expect cue 0
+# and two ticks before the next line: PC 112 -> P2
+clocks 93 20
+midi C9 70 00
+clocks 2 20
+expect pattern 3
+clocks 1 20
+expect pattern 2
+expect playhead0 1
+midi C9 71 00
+midi FC 00 00
+wait 1000
+expect playing 0
+expect pattern 3
 # it ends a chain: P1-P4 chained, PC 113 -> P3 in the first bar; the chain alone would play P2, then P4
 expect view 0
 key w0 down
@@ -122,7 +153,7 @@ tap PLAY
 wait 100
 # the PERF test plays three patterns of its own: a PC during it changes nothing, and the test ends
 tap GLO
-turn SELECT 21
+turn SELECT 24
 tap SEL
 expect view 7
 tap SEL

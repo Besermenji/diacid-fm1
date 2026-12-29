@@ -138,7 +138,7 @@ leds
 shot f01_home_frozen.png
 # the PERF screen while frozen (the FX stage's share is the frozen reverb's)
 tap GLO
-turn SELECT 21
+turn SELECT 24
 tap SEL
 expect view 7
 wait 2500

@@ -980,6 +980,99 @@ static void test_five_parts(void)
     printf("  five parts: rates, directions, the bar, NOTES OUT, the song: checked\n");
 }
 
+/* The TR-8S's break (seq_kick, seq_break_config), where its messages meet the bar line. */
+static void brk_setup(int after)
+{
+    int i;
+    reset();
+    S.bpm = 120.0f;
+    seq_break_config(&S, after, 4);
+    for (i = 0; i < 16; i++)                                  /* pattern 1: every step its own note, 60 + step */
+        P[0].part[0].step[i] = (bstep_t){(uint8_t)(60 + i), G_NOTE};
+    for (i = 0; i < 7; i++)                                   /* 303 B: a 7-step line */
+        P[0].part[MARK].step[i] = (bstep_t){(uint8_t)(MARK_NOTE + i), G_NOTE};
+    P[0].part[MARK].len = 7;
+}
+/* n external ticks; the kick (if any) comes with the first of them, in the same audio block */
+static void kick_ticks(int kick, int n, uint32_t per_tick)
+{
+    seq_ext_clock(&S);
+    if (kick)
+        seq_kick(&S);
+    run(per_tick);
+    clock_ticks(n - 1, per_tick);
+}
+static void test_break(void)
+{
+    const uint32_t bar = 44100 * 2, tick = 882;
+    int i, n, at;
+    uint32_t t0;
+    /* a kick in a bar that a cue ends (a Program Change comes just before the bar line) still ends the quiet bars */
+    brk_setup(2);
+    seq_start(&S);
+    run(100);
+    seq_kick(&S);
+    run(bar);                                                 /* bar 1: a kick */
+    run(bar);                                                 /* bar 2: none */
+    CHECK(S.brk_quiet == 1 && !S.brk_on, "one quiet bar, %d", S.brk_quiet);
+    run(bar / 2);
+    seq_kick(&S);                                             /* bar 3: a kick, and a cue at its end */
+    run(bar / 2 - 1000);
+    seq_cue(&S, 2);
+    run(1000);
+    CHECK(S.ppat[0] == 2 && !S.brk_on, "the cue plays");
+    run(bar);                                                 /* bar 4: none, the first quiet one */
+    CHECK(!S.brk_on && S.brk_quiet == 1, "a cued bar's kick counts: no break after one quiet bar (quiet %d)", S.brk_quiet);
+    run(bar);
+    CHECK(S.brk_on && S.ppat[0] == 4 && S.brk_ret[0] == 2, "a break after two, back to the cued pattern");
+    /* Start in a break, with no Stop before it: from the top of the pattern it left, not of the break's */
+    seq_start(&S);
+    run(100);
+    CHECK(!S.brk_on && S.ppat[0] == 2 && S.ppat[TRK_BAR] == 2, "Start in a break: pattern %d, want 2", S.ppat[0]);
+    /* the external clock: the kick comes in the same audio block as its tick, on the bar line and on beat 3 */
+    for (at = 0; at < 2; at++) {
+        brk_setup(1);
+        clock_ticks(2, tick);
+        seq_start(&S);
+        kick_ticks(1, 96, tick);                              /* bar 1: a kick */
+        kick_ticks(0, 96, tick);                              /* bar 2: none */
+        kick_ticks(0, at ? 48 : 96, tick);                    /* the break */
+        CHECK(S.brk_on && S.ppat[0] == 4, "ext clock: in the break");
+        nev = 0;
+        t0 = now;
+        kick_ticks(1, 1, tick);
+        for (i = 0, n = 0; i < nev; i++)
+            n += evs[i].kind == E_ON;
+        i = find(E_ON, 0, 0);
+        CHECK(n == 1 && i >= 0 && evs[i].b == 60 + at * 8 && evs[i].t == t0,
+              "ext clock, the drop on step %d: %d notes, the first %d", at * 8 + 1, n, i >= 0 ? evs[i].b - 59 : 0);
+        i = find(E_MARK, -1, 0);
+        CHECK(i >= 0 && evs[i].a == (at ? 1 : 0), "the 7-step line is on its step %d, want %d", i >= 0 ? evs[i].a + 1 : 0,
+              at ? 2 : 1);
+        CHECK(!S.brk_on && S.ppat[0] == 0 && S.ppat[TRK_BAR] == 0, "back on pattern 1");
+    }
+    printf("  break: a cued bar's kick, Start in a break, the drop on the clock's tick: checked\n");
+}
+
+/* A TR-8S sends its Program Change about 25 ms before its bar line (one or two ticks): the cue plays on that line */
+static void test_ext_cue_last_tick(void)
+{
+    int before;
+    for (before = 1; before <= 6; before++) {
+        reset();
+        clock_ticks(2, 882);
+        seq_start(&S);
+        clock_ticks(96 - before + 1, 882);
+        seq_cue(&S, 1);
+        if (before > 1)
+            clock_ticks(before - 1, 882);
+        CHECK(S.ppat[0] == 0, "a cue %d ticks before the line waits for it", before);
+        clock_ticks(1, 882);
+        CHECK(S.ppat[0] == 1 && S.ppat[TRK_BAR] == 1 && S.t[0].pos == 0, "a cue %d ticks before the line plays on it", before);
+    }
+    printf("  external clock: a cue 1 to 6 ticks before the bar line plays on it: checked\n");
+}
+
 int main(void)
 {
     test_step_timing();
@@ -995,6 +1088,8 @@ int main(void)
     test_song();
     test_ext_clock_and_midi_out();
     test_ext_cue_together();
+    test_ext_cue_last_tick();
+    test_break();
     test_ext_tempo_steady();
     test_transport_batch();
     test_five_parts();

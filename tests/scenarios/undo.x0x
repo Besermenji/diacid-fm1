@@ -51,9 +51,9 @@ tap PLAY
 release HOME
 expect gate0.8 0
 expect gate0.12 1
-# FACTORY RESET (GLO, the eighteenth row, asks) can be undone too
+# FACTORY RESET (GLO, the twenty-fourth row, asks) can be undone too
 tap GLO
-turn SELECT 20
+turn SELECT 23
 tap SEL
 tap SEL
 wait 600

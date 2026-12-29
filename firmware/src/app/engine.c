@@ -807,7 +807,10 @@ int engine_pc_take(int *pc)
 static void pc_follow(int p)
 {
     seq_chain(&seq, 0, 0);
-    seq_cue(&seq, p);
+    if (seq_in_break(&seq))                            /* in a break: the pattern to return to */
+        seq_break_return(&seq, p);
+    else
+        seq_cue(&seq, p);
 }
 static void pc_in(int pc)              /* ISR */
 {
@@ -819,6 +822,15 @@ static void pc_in(int pc)              /* ISR */
         seq.pat != pc_pats)                            /* test's own three patterns are not the map's */
         return;
     pc_follow(p - 1);
+}
+
+/* The break's kick: a Note On of KICK NOTE on PC IN CH (the channel a drum machine sends its pattern's
+ * notes and its Program Changes on). The PERF test's own patterns never break. */
+static volatile uint8_t kick_note;               /* the note; 0xFF = none */
+void engine_break_config(int after, int pattern, int note)
+{
+    seq_break_config(&seq, after, pattern);
+    kick_note = (uint8_t)(note >= 0 && note < 128 ? note : 0xFF);
 }
 
 /* ---------------------------------------------------------------- MIDI in --- */
@@ -854,6 +866,8 @@ static void midi_in(uint32_t pkt)
     }
     if (ty == 0x90 && d2 == 0)
         ty = 0x80;
+    if (ty == 0x90 && d1 == kick_note && pc_ch1 == ch + 1u && seq.pat == pc_pats)
+        seq_kick(&seq);                                 /* (the parts below still hear it, if one is on this channel) */
     for (k = 0; k < NPARTS; k++)                        /* overlapping notes slide */
         if (seq.ch[TRK_BASS0 + k] == ch) {
             if (ty == 0x90) {

@@ -117,4 +117,5 @@ int engine_cc_take(uint32_t *pkt);                          /* main loop: a CC t
 int engine_cc_echo(uint32_t pkt);                           /* 1: a CC the lanes just sent (ALL), come back */
 /* Program Change in: PC IN CH 0-15 (SEQ_CH_OFF = none) and the PC map (NPC entries: 0 nothing, 1-32 the pattern) */
 void engine_pc_config(int ch, const uint8_t *map);
+void engine_break_config(int after, int pattern, int kick_note);   /* bars (0 = off), pattern 0-31 (else off), note */
 int engine_pc_take(int *pc);                                /* main loop: 1 and the PC, when one came on PC IN CH */

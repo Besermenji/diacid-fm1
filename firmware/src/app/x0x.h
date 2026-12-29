@@ -38,7 +38,10 @@ typedef struct {
     uint8_t mix_ch;                      /* MIX MIDI CH: 0 = its default (1), 1-16, 17 = OFF */
     uint8_t pc_ch;                       /* PC IN CH: 0 = OFF, 1-16 (the Program Changes followed through
                                           * the PC MAP) */
-    uint8_t rsv[37];                     /* reserved, 0. A new setting takes the first of these, and its 0 means
+    uint8_t brk_after;                   /* BREAK AFTER: 0 = 4 bars (the default), 1, 2, 3 = OFF */
+    uint8_t brk_pat;                     /* BREAK PATTERN: 0 = OFF, 1-32 (per project: the patterns are its own) */
+    uint8_t kick_note;                   /* KICK NOTE (on PC IN CH): 0 = 36, else the note + 1 */
+    uint8_t rsv[34];                     /* reserved, 0. A new setting takes the first of these, and its 0 means
                                           * its default: a saved project loads only if sizeof(settings_t) stays */
 } settings_t;
 typedef char settings_size[(sizeof(settings_t) == 64) ? 1 : -1];
